@@ -143,3 +143,7 @@ guarantee against forensic seizure in exchange for not having to remember a pass
 - KDF: PBKDF2 set to 600k iterations (OWASP); optional upgrade to Argon2id (memory-hard) later.
 - Keystore-backed monotonic attempt counter (harden lockout against file tampering).
 - Decoy/duress mode — **deferred** (leave seams; do not build in v1).
+- **2026-11-29 code review:** open security and durability work items (auto-lock, durable vault writes, keyboard
+  learning, overlay hiding, PIN backoff, KEK binding and rotation, per-blob keys) are specified in
+  [audits/2026-11-29-code-review.md](audits/2026-11-29-code-review.md) and scheduled by D-77. RV-S12 there rewrites this
+  doc's §Option A to match the code as built.
