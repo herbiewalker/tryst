@@ -880,9 +880,23 @@
   their sex, you by your profile) unless one was already saved there. Suggestions **learn per person**: each
   person's own picks drive their inline chips once they have 3 picks, before that everyone's counts are used.
 
+- **D-77 (2026-11-29) Code-review hardening goes on the roadmap: two 7.x patches, then folded into 8.x, then 0.9.0.**
+  A whole-codebase review at `abac578` found no crypto flaws but several gaps around them, written up as `RV-` work
+  items in [audits/2026-11-29-code-review.md](audits/2026-11-29-code-review.md). The owner asked for all of them,
+  the "ideas worth considering" included, to go on the roadmap where they fit. Placement: **0.7.8** (lock and
+  durability, no format change: durable `vault.json`, elapsed-time auto-lock, the picker-grace hole, keyboard
+  no-learning, overlay hiding, release-variant CI) and **0.7.9** (PIN backoff, lock-now, PIN after reboot/72 h, a
+  lock that waits for in-flight writes, per-session ViewModels) ship *before* the 0.8.0 rework, because the High
+  items are small and can leave the app open or lose all data. The rest joins the 8.x release whose area it
+  touches (shared flows with INS-1, backup items with BKP-1 + SEC-1's format v3, `secure_delete` with DEL-1, photo
+  pipeline items with PPL-1), plus a new **0.8.4** photos-performance release (encrypted thumbnails) and a
+  **0.9.0** key-hierarchy release grouping the changes to on-disk key material (KEK binding and rotation, raw
+  SQLCipher key, per-blob media keys) behind one tested migration. CI items land any time. This reopens 7.x for
+  patches only; it adds no features to the cycle line.
+
 > **Standing follow-ups (not blockers, tracked here as pointers):**
 > **history filters/search** (deferred features, ROADMAP M3 — **filters/search shipped in v0.4.0**;
 > only the M3-era "filter chip on History" idea remains, superseded by dedicated Search); **VACUUM
 > on delete-all** for secure-delete hardening (ROADMAP M5, SECURITY_DESIGN §6); **Keystore-backed
-> monotonic attempt counter** (SECURITY_DESIGN §6); **Argon2id** upgrade for the PIN/backup KDF
+> monotonic attempt counter** (SECURITY_DESIGN §6; now planned as RV-S4 in 0.9.0, D-77); **Argon2id** upgrade for the PIN/backup KDF
 > (SECURITY_DESIGN §6, also SEC-1 in ROADMAP_FUTURE).
