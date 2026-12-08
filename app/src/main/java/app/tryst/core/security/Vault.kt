@@ -14,6 +14,7 @@
 package app.tryst.core.security
 
 import android.content.Context
+import android.util.AtomicFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.security.GeneralSecurityException
@@ -38,8 +39,14 @@ class Vault @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val file: File get() = File(context.filesDir, FILE_NAME)
+    private val store: AtomicFile get() = AtomicFile(file)
     private val keyStore = SecureKeyStore(KEK_ALIAS)
     private val random = SecureRandom()
+
+    init {
+        // A half-written copy from a release up to 0.7.7, which used its own temp file. Never read.
+        File(context.filesDir, "$FILE_NAME.tmp").delete()
+    }
 
     fun isInitialized(): Boolean = file.exists()
 
@@ -57,7 +64,7 @@ class Vault @Inject constructor(
     @Suppress("ThrowsCount") // distinct failure modes (not initialised, wrong PIN, tampered file).
     fun unlock(pin: String): ByteArray {
         if (!isInitialized()) throw VaultNotInitializedException()
-        val json = JSONObject(file.readText())
+        val json = JSONObject(store.readString())
         val salt = b64d(json.getString(KEY_SALT))
         val iterations = json.getInt(KEY_ITER)
         val wrapped = b64d(json.getString(KEY_WRAPPED))
@@ -92,7 +99,7 @@ class Vault @Inject constructor(
     @Synchronized
     fun verifyPin(pin: String): Boolean {
         if (!isInitialized()) return false
-        val json = JSONObject(file.readText())
+        val json = JSONObject(store.readString())
         val salt = b64d(json.getString(KEY_SALT))
         val iterations = json.getInt(KEY_ITER)
         val wrapped = b64d(json.getString(KEY_WRAPPED))
@@ -117,7 +124,7 @@ class Vault @Inject constructor(
     /** Destroys all key material (lockout, or a future "delete all data"). */
     @Synchronized
     fun wipe() {
-        if (file.exists()) file.delete()
+        store.delete()
         keyStore.deleteKey()
     }
 
@@ -133,21 +140,12 @@ class Vault @Inject constructor(
             .put(KEY_ITER, iterations)
             .put(KEY_WRAPPED, b64e(wrapped))
             .put(KEY_ATTEMPTS, 0)
-        atomicWrite(json.toString())
+        store.writeDurably(json.toString())
     }
 
     private fun setAttempts(json: JSONObject, attempts: Int) {
         json.put(KEY_ATTEMPTS, attempts)
-        atomicWrite(json.toString())
-    }
-
-    private fun atomicWrite(content: String) {
-        val tmp = File(context.filesDir, "$FILE_NAME.tmp")
-        tmp.writeText(content)
-        if (!tmp.renameTo(file)) {
-            file.writeText(content)
-            tmp.delete()
-        }
+        store.writeDurably(json.toString())
     }
 
     private fun b64e(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)

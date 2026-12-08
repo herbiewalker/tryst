@@ -14,6 +14,7 @@
 package app.tryst.core.session
 
 import android.content.Context
+import android.os.SystemClock
 import app.tryst.core.prefs.GeneralPreferences
 import app.tryst.core.security.BiometricVault
 import app.tryst.core.security.SessionKeys
@@ -62,8 +63,8 @@ class SessionManager @Inject constructor(
 
     @Volatile private var db: TrystDatabase? = null
 
-    /** When >now, the next background event is NOT auto-locked (a photo picker/camera is up). */
-    @Volatile private var autoLockSuppressedUntil = 0L
+    /** When to lock after a trip to the background. Elapsed realtime, so time asleep counts. */
+    private val autoLock = AutoLockPolicy { SystemClock.elapsedRealtime() }
 
     /** The open database. Throws if accessed while locked. */
     fun database(): TrystDatabase = db ?: error("Database accessed while locked")
@@ -147,40 +148,37 @@ class SessionManager @Inject constructor(
     }
 
     /**
-     * Suppress the very next background auto-lock, for ~2 min, while we hand off to the OS photo
-     * picker or camera (which unavoidably backgrounds us). Consumed on first use; the time window
-     * means a failed launch can't leave auto-lock disabled.
+     * Hold off the very next background auto-lock while we hand off to the OS photo picker or camera
+     * (which unavoidably backgrounds us). It only buys a ~5 min grace: stay away longer and Tryst locks.
      */
-    fun suppressNextAutoLock() {
-        autoLockSuppressedUntil = System.currentTimeMillis() + AUTO_LOCK_GRACE_MS
-    }
+    fun suppressNextAutoLock() = autoLock.onSuppress()
 
     /**
-     * Called when the app goes to background. Locks immediately by default; if the user configured a
-     * non-zero auto-lock timeout (Settings → General), schedules the lock after that delay instead —
-     * cancelled by [onAppForegrounded] if they return first. A picker/camera launch suppresses it.
+     * Called when the app goes to background. Locks immediately by default; with a non-zero auto-lock
+     * timeout (Settings → General) or after [suppressNextAutoLock], the lock waits that long instead.
+     * The timer only gets the key out of memory sooner: [onAppForegrounded] is what enforces the limit.
      */
     fun onAppBackgrounded() {
-        if (System.currentTimeMillis() < autoLockSuppressedUntil) {
-            autoLockSuppressedUntil = 0L
-            return
-        }
-        val timeout = generalPreferences.autoLockTimeoutMs.value
-        if (timeout <= 0L) {
+        pendingLock?.cancel()
+        val lockAfter = autoLock.onBackgrounded(generalPreferences.autoLockTimeoutMs.value)
+        if (lockAfter <= 0L) {
             lock()
         } else {
-            pendingLock?.cancel()
             pendingLock = lockScope.launch {
-                delay(timeout)
+                delay(lockAfter)
                 lock()
             }
         }
     }
 
-    /** Called when the app returns to the foreground: cancel any pending delayed auto-lock. */
+    /**
+     * Called when the app returns to the foreground, before it draws. Locks here if it was away too long,
+     * whether or not the timer got to run (a frozen or dozing process doesn't tick).
+     */
     fun onAppForegrounded() {
         pendingLock?.cancel()
         pendingLock = null
+        if (autoLock.shouldLockOnForeground()) lock()
     }
 
     /** Clear all in-memory secrets and lock the app. */
@@ -211,10 +209,6 @@ class SessionManager @Inject constructor(
     }
 
     private fun initialState(): LockState = if (vault.isInitialized()) LockState.Locked else LockState.NeedsSetup
-
-    private companion object {
-        const val AUTO_LOCK_GRACE_MS = 120_000L
-    }
 }
 
 // ⏣ HW ⏣ · code · tools · homelab · ⏣ HW ⏣

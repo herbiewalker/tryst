@@ -3,11 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      INTENTIONALLY NO PERMISSIONS.
-      Tryst declares no INTERNET (or any network) permission. The build's anti-leak guard
-      (see app/build.gradle.kts) fails the build if a network permission ever appears here
-      OR in a dependency's merged manifest. Do not add one. See CLAUDE.md.
+      NO NETWORK PERMISSION, EVER.
+      The build's manifest guard (see app/build.gradle.kts) allows only the permissions it lists and fails
+      on anything else, here OR in a dependency's merged manifest. Do not add INTERNET. See CLAUDE.md.
     -->
+
+    <!-- Lets Tryst hide other apps' overlays, so nothing can be drawn over the PIN pad. -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+
     <application
         android:name=".TrystApplication"
         android:allowBackup="false"

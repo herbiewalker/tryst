@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
@@ -68,6 +69,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -90,6 +92,9 @@ private const val AUTO_LOCK_30S = 30_000L
 private const val AUTO_LOCK_1M = 60_000L
 private const val AUTO_LOCK_5M = 300_000L
 private val AUTO_LOCK_OPTIONS = listOf(0L, AUTO_LOCK_30S, AUTO_LOCK_1M, AUTO_LOCK_5M)
+
+// Tells the keyboard this is a secret: no suggestions, no autocorrect, nothing learned.
+private val PASSWORD_KEYBOARD = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
 
 /**
  * A borderless settings row (leading icon, title, optional one-line description) — replaces the
@@ -698,6 +703,7 @@ private fun BackupPasswordDialog(
                     label = { Text(stringResource(R.string.settings_password_label)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = PASSWORD_KEYBOARD,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (requireConfirm) {
@@ -708,6 +714,7 @@ private fun BackupPasswordDialog(
                         singleLine = true,
                         isError = mismatch,
                         visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = PASSWORD_KEYBOARD,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(

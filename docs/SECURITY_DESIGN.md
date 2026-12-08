@@ -5,35 +5,13 @@
 
 ---
 
-## 1. The core decision: where does the master key come from?
+## 1. The master key: as built
 
-All user data is encrypted with a **Data Encryption Key (DEK)**. The question is how the DEK
-is protected and unlocked. Two viable models:
+All user data is encrypted with a **Data Encryption Key (DEK)**, protected by a hardware-backed Android Keystore
+key and a distinct **6-digit app PIN** run through **PBKDF2-HMAC-SHA256**. There is no passphrase and no Argon2id
+in the vault today. The options weighed before building it are at the end of this section, as history.
 
-### Option A — Passphrase as root of trust (+ biometric convenience)  ★ Recommended
-- At first run the user sets a **passphrase**.
-- Derive a **Key Encryption Key (KEK)** from it with **Argon2id** (tuned params + random salt).
-- Generate a random **DEK**; store it only as `Enc_KEK(DEK)` (wrapped).
-- For daily use, also store `Enc_KeystoreKey(DEK)` where the Keystore key is **biometric-gated**
-  and hardware-backed → user unlocks with fingerprint/face without typing the passphrase.
-- The **passphrase is still required** periodically / after reboot / if biometrics fail, and is
-  the only thing that can recover data.
-
-**Pros:** Strongest against device seizure (T2) — without the passphrase the DEK is
-unrecoverable even on a rooted device, because the Keystore wrapper is gated and the passphrase
-wrapper needs the secret. Survives device loss (passphrase + export = recoverable).
-**Cons:** Forgotten passphrase = permanent data loss (must be made explicit at setup). Slightly
-heavier first-run UX.
-
-### Option B — Keystore-only (PIN/biometric, no passphrase)
-- Generate a random DEK, wrap it with a hardware-backed Keystore key gated by device
-  biometric/PIN. No separate passphrase.
-
-**Pros:** Smoothest UX, nothing to memorize.
-**Cons:** Weaker vs. a sophisticated T2 with the unlocked/rooted device; recovery is tied to the
-device + its lock; export needs its own independent password anyway.
-
-### Decision (M2): Option B — Keystore-only, with a distinct app PIN
+### Decision (M2): Keystore-only, with a distinct app PIN
 
 Chosen for UX. The original recommendation was Option A; the user accepted Option B's weaker
 guarantee against forensic seizure in exchange for not having to remember a passphrase. The
@@ -51,7 +29,10 @@ guarantee against forensic seizure in exchange for not having to remember a pass
     upgradeable to Argon2id).
 - **Unlock:** the Keystore strips the outer layer; the entered PIN derives `pinKey` to strip the
   inner layer → DEK in memory. A wrong PIN causes an AEAD auth failure → failed-attempt counter.
-- **Lockout:** after N failed attempts the vault self-wipes (wrapped blobs + Keystore keys deleted).
+- **Lockout:** after 10 failed attempts the vault self-wipes (wrapped blobs + Keystore keys deleted).
+- **Durable writes (0.7.8):** `vault.json` and `bio.json` are written through `android.util.AtomicFile`, so the new
+  copy is forced to disk before it replaces the old one. A crash or power loss leaves one or the other, never an
+  empty file. This matters because `vault.json` holds the only wrapped copy of the DEK.
 - **Biometric (M2b):** a second Keystore key with `setUserAuthenticationRequired(true)` wraps a
   copy of the DEK for fingerprint/face unlock; the PIN remains the fallback.
 - **Change PIN (M8):** re-wraps the **already-unlocked** in-memory DEK under a new PIN
@@ -70,6 +51,34 @@ guarantee against forensic seizure in exchange for not having to remember a pass
   Keystore-backed monotonic counter.)
 
 > `minSdk 31` gives modern Keystore behavior and StrongBox on supporting devices.
+
+
+### Historical: the options considered before M2
+
+**Not what ships.** Kept so the trade-off behind the decision stays readable.
+
+#### Option A — Passphrase as root of trust (+ biometric convenience)  (not built)
+- At first run the user sets a **passphrase**.
+- Derive a **Key Encryption Key (KEK)** from it with **Argon2id** (tuned params + random salt).
+- Generate a random **DEK**; store it only as `Enc_KEK(DEK)` (wrapped).
+- For daily use, also store `Enc_KeystoreKey(DEK)` where the Keystore key is **biometric-gated**
+  and hardware-backed → user unlocks with fingerprint/face without typing the passphrase.
+- The **passphrase is still required** periodically / after reboot / if biometrics fail, and is
+  the only thing that can recover data.
+
+**Pros:** Strongest against device seizure (T2) — without the passphrase the DEK is
+unrecoverable even on a rooted device, because the Keystore wrapper is gated and the passphrase
+wrapper needs the secret. Survives device loss (passphrase + export = recoverable).
+**Cons:** Forgotten passphrase = permanent data loss (must be made explicit at setup). Slightly
+heavier first-run UX.
+
+#### Option B — Keystore-only (PIN/biometric, no passphrase)
+- Generate a random DEK, wrap it with a hardware-backed Keystore key gated by device
+  biometric/PIN. No separate passphrase.
+
+**Pros:** Smoothest UX, nothing to memorize.
+**Cons:** Weaker vs. a sophisticated T2 with the unlocked/rooted device; recovery is tied to the
+device + its lock; export needs its own independent password anyway.
 
 ---
 
@@ -92,12 +101,18 @@ guarantee against forensic seizure in exchange for not having to remember a pass
 
 - App lock on cold start and on background (`ProcessLifecycle ON_STOP` →
   `SessionManager.onAppBackgrounded()`). The lock delay is **user-configurable** (Settings → General;
-  `GeneralPreferences.autoLockTimeoutMs`), **default immediate (0)**: the handler either locks now or
-  schedules a process-scoped delayed `lock()` that `onAppForegrounded` (`ON_START`) cancels if the user
-  returns first. A non-zero timeout keeps the DEK in memory for that window while backgrounded — the
-  opt-in trade-off documented as THREAT_MODEL **R-LOCK** / DECISIONS **D-31**. The one exception is a
-  one-shot ~2-minute grace while handing off to the OS photo picker / camera (`suppressNextAutoLock`),
-  which otherwise would background us and drop the result — see [FLOWCHARTS.md](FLOWCHARTS.md) §8.
+  `GeneralPreferences.autoLockTimeoutMs`), **default immediate (0)**. A non-zero timeout keeps the DEK in memory
+  for that window while backgrounded, the opt-in trade-off documented as THREAT_MODEL **R-LOCK** / DECISIONS
+  **D-31**.
+- **The limit is enforced on return, not by a timer (0.7.8).** `AutoLockPolicy` records the elapsed realtime when
+  the app leaves, and `onAppForegrounded` (`ON_START`, before anything is drawn) locks if it was away too long.
+  A delayed `lock()` is still scheduled so the key leaves memory sooner, but Android may freeze or defer it.
+- **Picker and camera hand-offs** (`suppressNextAutoLock`) get a one-shot grace of 5 minutes, or the configured
+  delay if that's longer, so the result isn't dropped. Staying away longer locks like any other trip to the
+  background. See [FLOWCHARTS.md](FLOWCHARTS.md) §8.
+- **Keyboards (0.7.8):** every text field asks for `IME_FLAG_NO_PERSONALIZED_LEARNING`, and backup password fields
+  are declared as passwords (THREAT_MODEL **R-IME**).
+- **Overlays (0.7.8):** other apps' overlay windows are hidden while Tryst is up (`HIDE_OVERLAY_WINDOWS`).
 - `FLAG_SECURE` on all windows (no screenshots, redacted recents preview).
 - DEK released into memory only while unlocked; cleared (zeroed) on lock/background.
 - Re-auth before sensitive actions is **not** currently required beyond the app lock (a possible
@@ -131,8 +146,8 @@ guarantee against forensic seizure in exchange for not having to remember a pass
 
 ## 5. Anti-leak invariants (enforced in code & CI where possible)
 
-- No `INTERNET` permission in any manifest (including dependencies' merged manifests — verify
-  the merged manifest in CI).
+- No `INTERNET` permission in any manifest. The build checks the merged manifest of every variant against an
+  allowlist of permissions and exported components, so anything a dependency adds fails too.
 - No analytics/ads/crash third-party SDKs.
 - `allowBackup=false`, `fullBackupContent`/data-extraction rules exclude everything.
 - Release builds strip/disable verbose logging; no sensitive data in logs ever.
@@ -143,7 +158,6 @@ guarantee against forensic seizure in exchange for not having to remember a pass
 - KDF: PBKDF2 set to 600k iterations (OWASP); optional upgrade to Argon2id (memory-hard) later.
 - Keystore-backed monotonic attempt counter (harden lockout against file tampering).
 - Decoy/duress mode — **deferred** (leave seams; do not build in v1).
-- **2026-11-29 code review:** open security and durability work items (auto-lock, durable vault writes, keyboard
-  learning, overlay hiding, PIN backoff, KEK binding and rotation, per-blob keys) are specified in
-  [audits/2026-11-29-code-review.md](audits/2026-11-29-code-review.md) and scheduled by D-77. RV-S12 there rewrites this
-  doc's §Option A to match the code as built.
+- **2026-11-29 code review:** the lock and durability items shipping in 0.7.8 are described above. The rest (PIN
+  backoff, in-flight work at lock, KEK binding and rotation, per-blob keys and others) are specified in
+  [audits/2026-11-29-code-review.md](audits/2026-11-29-code-review.md) and scheduled by D-77.

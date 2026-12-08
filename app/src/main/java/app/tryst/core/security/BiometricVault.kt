@@ -16,6 +16,7 @@ package app.tryst.core.security
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.util.AtomicFile
 import androidx.biometric.BiometricManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -46,6 +47,7 @@ class BiometricVault @Inject constructor(
     private val appContext = context.applicationContext
     private val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
     private val file: File get() = File(appContext.filesDir, FILE_NAME)
+    private val store: AtomicFile get() = AtomicFile(file)
 
     fun isEnabled(): Boolean = file.exists()
 
@@ -60,7 +62,7 @@ class BiometricVault @Inject constructor(
     /** Cipher for biometric unlock, using the stored IV. Authenticate it, then call [recover]. */
     fun decryptCipher(): Cipher {
         val key = existingKey() ?: error("Biometric not enabled")
-        val iv = Base64.getDecoder().decode(JSONObject(file.readText()).getString(KEY_IV))
+        val iv = Base64.getDecoder().decode(JSONObject(store.readString()).getString(KEY_IV))
         return Cipher.getInstance(TRANSFORMATION)
             .apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_BITS, iv)) }
     }
@@ -71,17 +73,17 @@ class BiometricVault @Inject constructor(
         val json = JSONObject()
             .put(KEY_IV, b64(authenticatedCipher.iv))
             .put(KEY_CT, b64(ct))
-        file.writeText(json.toString())
+        store.writeDurably(json.toString())
     }
 
     /** Recover the DEK using a [Cipher] already authenticated via [decryptCipher]. */
     fun recover(authenticatedCipher: Cipher): ByteArray {
-        val ct = Base64.getDecoder().decode(JSONObject(file.readText()).getString(KEY_CT))
+        val ct = Base64.getDecoder().decode(JSONObject(store.readString()).getString(KEY_CT))
         return authenticatedCipher.doFinal(ct)
     }
 
     fun disable() {
-        if (file.exists()) file.delete()
+        store.delete()
         if (keyStore.containsAlias(ALIAS)) keyStore.deleteEntry(ALIAS)
     }
 

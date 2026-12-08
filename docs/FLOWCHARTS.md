@@ -203,20 +203,24 @@ flowchart TD
 
 ## 8. Auto-lock & picker handoff
 
-Backgrounding locks after the user's **auto-lock delay** (Settings → General; default **immediate**). A
-non-zero delay schedules a process-scoped `lock()` that is cancelled if the app returns to the foreground
-first (`ON_START` → `onAppForegrounded`). Handing off to the OS photo picker / camera unavoidably
-backgrounds the app, so those launches arm a one-shot ~2-minute grace that skips exactly one auto-lock.
+Backgrounding locks after the user's **auto-lock delay** (Settings → General; default **immediate**). Handing off
+to the OS photo picker, camera or file picker unavoidably backgrounds the app, so those launches buy a one-shot
+grace of 5 minutes (or the delay, if longer). The limit is checked from elapsed time when the app comes back
+(`ON_START`), because a timer in a backgrounded process may never run (`AutoLockPolicy`).
 
 ```mermaid
 flowchart TD
-    BG["App backgrounded (ProcessLifecycle ON_STOP)"] --> Q{"suppressNextAutoLock armed?<br/>(within 2-min grace)"}
-    Q -->|"yes — picker/camera handoff"| R["consume grace · stay unlocked"]
-    Q -->|"no"| T{"auto-lock timeout?"}
-    T -->|"0 (immediate)"| L["lock(): close DB · zero DEK · state = Locked"]
-    T -->|"> 0"| D["schedule delayed lock()"]
-    D -->|"timeout elapses"| L
-    D -->|"app foregrounded first (ON_START)"| C["cancel pending lock · stay unlocked"]
+    BG["App backgrounded (ProcessLifecycle ON_STOP)"] --> Q{"picker/camera handoff?"}
+    Q -->|"yes"| G["allowed = max(5 min, delay)"]
+    Q -->|"no"| T["allowed = delay"]
+    G --> Z{"allowed = 0?"}
+    T --> Z
+    Z -->|"yes (immediate)"| L["lock(): close DB · zero DEK · state = Locked"]
+    Z -->|"no"| D["note elapsed time · schedule backup lock()"]
+    D -->|"timer runs while away"| L
+    D -->|"app foregrounded (ON_START)"| C{"away ≥ allowed?"}
+    C -->|"yes"| L
+    C -->|"no"| U["cancel timer · stay unlocked"]
 ```
 
 ## 9. Achievements (derivation)

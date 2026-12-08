@@ -138,30 +138,63 @@ dependencies {
 }
 
 // ---------------------------------------------------------------------------------------
-// Anti-leak guard (see CLAUDE.md): fail the build if the MERGED manifest declares any
-// network permission — whether we added it or a dependency did. Wired into `check`, so it
-// runs locally and in CI. This is the enforcement behind "the app cannot leak data".
+// Anti-leak guard (see CLAUDE.md): an ALLOWLIST over the MERGED manifest, so it also catches
+// what a dependency adds. Any permission not listed here fails the build, as does any other
+// exported component. Wired into `check`, so it runs locally and in CI. This is the
+// enforcement behind "the app cannot leak data".
 // ---------------------------------------------------------------------------------------
-abstract class CheckNoNetworkPermissionTask : DefaultTask() {
+abstract class CheckManifestPolicyTask : DefaultTask() {
     @get:org.gradle.api.tasks.InputFile
     abstract val mergedManifest: org.gradle.api.file.RegularFileProperty
 
+    @get:org.gradle.api.tasks.Input
+    abstract val debugBuild: org.gradle.api.provider.Property<Boolean>
+
     @org.gradle.api.tasks.TaskAction
     fun verify() {
-        val banned = listOf(
+        val allowedPermissions = setOf(
+            "android.permission.HIDE_OVERLAY_WINDOWS", // keeps overlays off the PIN pad
+            "android.permission.USE_BIOMETRIC", // fingerprint unlock (androidx.biometric)
+            "android.permission.USE_FINGERPRINT", // same, merged in by androidx.biometric
+            "app.tryst.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", // androidx.core, private to this app
+        )
+        // Never allowed, even if someone adds one to the list above.
+        val networkPermissions = setOf(
             "android.permission.INTERNET",
             "android.permission.ACCESS_NETWORK_STATE",
             "android.permission.ACCESS_WIFI_STATE",
+            "android.permission.CHANGE_NETWORK_STATE",
+            "android.permission.CHANGE_WIFI_STATE",
         )
-        val text = mergedManifest.get().asFile.readText()
-        val found = banned.filter { text.contains(it) }
-        if (found.isNotEmpty()) {
+        val allowedExported = mutableSetOf(
+            "app.tryst.MainActivity",
+            "androidx.profileinstaller.ProfileInstallReceiver", // guarded by the system-only DUMP permission
+        )
+        if (debugBuild.get()) {
+            // Compose preview and UI-test hosts; debugImplementation only, never shipped.
+            allowedExported += "androidx.compose.ui.tooling.PreviewActivity"
+            allowedExported += "androidx.activity.ComponentActivity"
+        }
+
+        val document = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+            .newDocumentBuilder().parse(mergedManifest.get().asFile)
+        val elements = document.getElementsByTagName("*").let { nodes ->
+            (0 until nodes.length).map { nodes.item(it) as org.w3c.dom.Element }
+        }
+        val permissions = elements.filter { it.tagName.startsWith("uses-permission") }.map { it.getAttribute("android:name") }
+        val components = setOf("activity", "activity-alias", "service", "receiver", "provider")
+        val exported = elements.filter { it.tagName in components && it.getAttribute("android:exported") == "true" }
+            .map { it.getAttribute("android:name") }
+
+        val problems = permissions.filter { it in networkPermissions || it !in allowedPermissions }.map { "permission $it" } +
+            exported.filter { it !in allowedExported }.map { "exported component $it" }
+        if (problems.isNotEmpty()) {
             throw org.gradle.api.GradleException(
-                "Anti-leak guard FAILED: merged manifest declares banned permission(s): $found. " +
-                    "Tryst must have no network access (see CLAUDE.md).",
+                "Anti-leak guard FAILED: the merged manifest has $problems. " +
+                    "Tryst must have no network access and exposes nothing else (see CLAUDE.md).",
             )
         }
-        logger.lifecycle("Anti-leak guard OK: no network permissions in merged manifest.")
+        logger.lifecycle("Anti-leak guard OK: no network permissions, nothing outside the allowlist.")
     }
 }
 
@@ -169,11 +202,14 @@ androidComponents {
     onVariants { variant ->
         val suffix = variant.name.replaceFirstChar { it.uppercase() }
         val guard = tasks.register(
-            "checkNoNetwork$suffix",
-            CheckNoNetworkPermissionTask::class.java,
+            "checkManifestPolicy$suffix",
+            CheckManifestPolicyTask::class.java,
         ) {
             mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+            debugBuild.set(variant.buildType == "debug")
         }
+        // The older name, still used by release.ps1, CI and the docs.
+        tasks.register("checkNoNetwork$suffix") { dependsOn(guard) }
         tasks.named("check").configure { dependsOn(guard) }
     }
 }

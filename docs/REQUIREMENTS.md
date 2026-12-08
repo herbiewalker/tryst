@@ -133,7 +133,8 @@ with deeply personal data. Inspired by the iOS app *Nice*.
 
 ## 5. Non-functional requirements
 
-- **NFR-1 (privacy)** No `INTERNET` permission; no analytics/ads/crash SDKs; `allowBackup=false`.
+- **NFR-1 (privacy)** No `INTERNET` permission; no analytics/ads/crash SDKs; `allowBackup=false`. Text fields ask
+  the keyboard not to learn from them, and other apps' overlays are hidden while Tryst is open.
 - **NFR-2 (security)** Encrypted DB (SQLCipher) + encrypted media; key never stored in plaintext.
   See [SECURITY_DESIGN.md](SECURITY_DESIGN.md).
 - **NFR-3 (platform)** Latest Android (`targetSdk 36`); `minSdk 31` (Android 12).

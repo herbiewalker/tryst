@@ -893,6 +893,9 @@
   **0.9.0** key-hierarchy release grouping the changes to on-disk key material (KEK binding and rotation, raw
   SQLCipher key, per-blob media keys) behind one tested migration. CI items land any time. This reopens 7.x for
   patches only; it adds no features to the cycle line.
+  **0.7.8 as built:** the picker, camera and file-picker hand-off gets **5 minutes**, not the 2 in RV-S2 (owner's
+  call: 2 is short for a camera session, and losing it also drops unsaved edits). 5 is also the longest auto-lock
+  setting, so a hand-off never allows more than a user can already choose.
 
 > **Standing follow-ups (not blockers, tracked here as pointers):**
 > **history filters/search** (deferred features, ROADMAP M3 — **filters/search shipped in v0.4.0**;

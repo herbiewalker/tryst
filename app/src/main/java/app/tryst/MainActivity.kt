@@ -34,6 +34,7 @@ import app.tryst.core.prefs.ThemePreferences
 import app.tryst.core.session.LockState
 import app.tryst.ui.TrystApp
 import app.tryst.ui.common.LocalHapticsEnabled
+import app.tryst.ui.common.PrivateKeyboard
 import app.tryst.ui.lock.LockScreen
 import app.tryst.ui.lock.LockViewModel
 import app.tryst.ui.lock.SetupScreen
@@ -58,33 +59,39 @@ class MainActivity : FragmentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
         )
 
+        // Other apps' overlays are hidden while Tryst is up, so nothing can sit over the PIN pad and read or
+        // steer taps. Needs HIDE_OVERLAY_WINDOWS (a normal permission, nothing to do with the network).
+        window.setHideOverlayWindows(true)
+
         enableEdgeToEdge()
         setContent {
             val themeMode by themePreferences.themeMode.collectAsState()
             val dynamicColor by themePreferences.dynamicColor.collectAsState()
             val hapticsEnabled by generalPreferences.hapticsEnabled.collectAsState()
             TrystTheme(themeMode = themeMode, dynamicColor = dynamicColor) {
-                CompositionLocalProvider(LocalHapticsEnabled provides hapticsEnabled) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background,
-                    ) {
-                        val viewModel: LockViewModel = hiltViewModel()
-                        val state by viewModel.state.collectAsState()
+                PrivateKeyboard {
+                    CompositionLocalProvider(LocalHapticsEnabled provides hapticsEnabled) {
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            color = MaterialTheme.colorScheme.background,
+                        ) {
+                            val viewModel: LockViewModel = hiltViewModel()
+                            val state by viewModel.state.collectAsState()
 
-                        when (state) {
-                            LockState.NeedsSetup -> {
-                                // Show the one-time welcome/privacy intro before PIN creation;
-                                // rememberSaveable keeps us on the PIN step across config changes.
-                                var welcomed by rememberSaveable { mutableStateOf(false) }
-                                if (welcomed) {
-                                    SetupScreen(viewModel)
-                                } else {
-                                    WelcomeScreen(onContinue = { welcomed = true })
+                            when (state) {
+                                LockState.NeedsSetup -> {
+                                    // Show the one-time welcome/privacy intro before PIN creation;
+                                    // rememberSaveable keeps us on the PIN step across config changes.
+                                    var welcomed by rememberSaveable { mutableStateOf(false) }
+                                    if (welcomed) {
+                                        SetupScreen(viewModel)
+                                    } else {
+                                        WelcomeScreen(onContinue = { welcomed = true })
+                                    }
                                 }
+                                LockState.Locked -> LockScreen(viewModel)
+                                LockState.Unlocked -> TrystApp()
                             }
-                            LockState.Locked -> LockScreen(viewModel)
-                            LockState.Unlocked -> TrystApp()
                         }
                     }
                 }

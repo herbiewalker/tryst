@@ -19,6 +19,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -196,7 +197,10 @@ internal fun formatCoordinates(lat: Double, lon: Double): String = "%.5f° %s, %
 
 private fun copyText(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText("coordinates", text))
+    val clip = ClipData.newPlainText("coordinates", text)
+    // Keeps the coordinates out of the on-screen clipboard preview. The literal key also works below Android 13.
+    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    clipboard.setPrimaryClip(clip)
 }
 
 private fun openInMaps(context: Context, lat: Double, lon: Double) {

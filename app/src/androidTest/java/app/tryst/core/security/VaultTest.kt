@@ -16,8 +16,10 @@ package app.tryst.core.security
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -94,6 +96,29 @@ class VaultTest {
         repeat(15) { assertFalse(vault.verifyPin("999999")) }
         assertTrue(vault.isInitialized())
         assertArrayEquals(created, vault.unlock("111111"))
+    }
+
+    // Durable writes. A test can't cut the power, so these cover what an interrupted write can leave on disk;
+    // the fsync-before-rename itself comes from android.util.AtomicFile.
+
+    @Test
+    fun repeatedCounterWrites_leaveOneReadableFile() {
+        val vault = newVault()
+        val created = vault.setup(pin)
+        repeat(3) { assertThrows(WrongPinException::class.java) { vault.unlock("000000") } }
+        assertArrayEquals(created, vault.unlock(pin))
+        val names = context.filesDir.list().orEmpty().filter { it.startsWith("vault.json") }
+        assertEquals(listOf("vault.json"), names)
+    }
+
+    @Test
+    fun leftoversFromAnInterruptedWrite_areIgnored() {
+        val created = newVault().setup(pin)
+        File(context.filesDir, "vault.json.new").writeText("")
+        File(context.filesDir, "vault.json.tmp").writeText("{\"half")
+        assertArrayEquals(created, newVault().unlock(pin))
+        assertFalse(File(context.filesDir, "vault.json.tmp").exists())
+        assertFalse(File(context.filesDir, "vault.json.new").exists())
     }
 
     @Test

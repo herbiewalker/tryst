@@ -46,7 +46,9 @@
 
 | Threat | Mitigation |
 |--------|-----------|
-| T1 opens the app | App lock (biometric/PIN) required on launch; auto-lock on background and after timeout |
+| T1 opens the app | App lock (biometric/PIN) required on launch; auto-lock on background and after timeout, checked against elapsed time on return so a frozen timer can't leave it open |
+| An overlay app reads or steers PIN taps | Other apps' overlay windows are hidden while Tryst is up (`HIDE_OVERLAY_WINDOWS`) |
+| A keyboard learns names or notes | Every text field asks the keyboard not to learn; backup passwords are declared as passwords (see R-IME) |
 | T1 sees content in app switcher / screenshots | `FLAG_SECURE` on all windows → redacted preview, screenshots blocked |
 | T1 finds photos in the gallery | Media never written to MediaStore/shared storage; encrypted in app-internal storage only |
 | T2 images the disk | SQLCipher-encrypted DB + AES-GCM-encrypted media; no plaintext at rest |
@@ -83,6 +85,10 @@
   (Settings → General), the DEK and open DB stay in memory for that window while backgrounded, so a
   curious person (T1) who picks the phone up within the window finds it unlocked. Opt-in; the default
   preserves the strongest guarantee and the setting states the trade-off inline. See D-31.
+  Handing off to a photo picker, camera or file picker also allows up to 5 minutes away before locking.
+- **R-IME** The keyboard is third-party code that sees everything typed. Asking it not to learn
+  (`IME_FLAG_NO_PERSONALIZED_LEARNING`) is a request that well-behaved keyboards honour, not a guarantee, and one
+  with network access could still send keystrokes. Users who care should pick an offline, open-source keyboard.
 - **R3** Biometric convenience unlock is only as strong as the device's biometric + Keystore; the app
   **PIN** is the fallback and root of trust.
 - **R-PIN** A 6-digit PIN is brute-forceable in principle. The hardware-bound outer wrap means a disk

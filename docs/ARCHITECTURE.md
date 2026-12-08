@@ -63,14 +63,14 @@ MainActivity   FragmentActivity; FLAG_SECURE; renders by LockState (Setup / Lock
 
 ## Security touchpoints (cross-cutting — see [SECURITY_DESIGN.md](SECURITY_DESIGN.md))
 - **`SessionManager`** owns the unlock lifecycle: it builds the SQLCipher DB from the vault DEK on
-  unlock, closes it and zeroes the DEK on lock, and gates auto-lock (with a one-shot grace for the
+  unlock, closes it and zeroes the DEK on lock, and gates auto-lock (with a one-shot, time-limited grace for the
   photo-picker/camera handoff). Repositories and the media store read from it — there is no DB or key
   in memory while locked.
 - The **`Vault`** double-wraps the DEK (Keystore key + PIN via PBKDF2) and self-wipes after 10 fails.
   **Change PIN** verifies the current PIN with a non-counting `verifyPin` and re-wraps the in-memory DEK
   via `reprotect` — never through the wipe path, so it can't lose data.
 - **Auto-lock delay** is user-configurable (`GeneralPreferences`, default immediate): `SessionManager`
-  schedules/cancels a process-scoped delayed `lock()` across background/foreground.
+  asks the pure `AutoLockPolicy` on return whether the time away was too long; its delayed `lock()` is only a backstop.
 - A single audited crypto layer (`core/crypto`, Tink); feature code never rolls its own crypto.
 - `MainActivity` is the only `Activity` and sets `FLAG_SECURE`.
 

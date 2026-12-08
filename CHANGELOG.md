@@ -13,6 +13,27 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
 
 ## [Unreleased]
 
+### Security
+- **Auto-lock after a picker or camera** (RV-S2). Leaving Tryst from a photo, camera or file picker could leave it
+  unlocked until Android closed it. It now locks after 5 minutes away.
+- **Delayed auto-lock** (RV-S1). With a delay set, Android could pause the timer and the app came back unlocked.
+  The time away is now checked when you return.
+- **Keyboards** (RV-S3) are asked not to learn anything typed in Tryst, and backup password fields are marked as
+  passwords.
+- **Overlays** (RV-S7). Other apps' floating windows are hidden while Tryst is open. This adds the
+  `HIDE_OVERLAY_WINDOWS` permission, which grants no data access.
+- **Copied coordinates** (RV-S8) are marked sensitive, so the clipboard preview doesn't show them.
+
+### Fixed
+- **Key file writes** (RV-R1) are forced to disk before replacing the old file, so a crash or power loss can't
+  leave it empty.
+
+### Build
+- The manifest guard is now an allowlist of permissions and exported components (RV-C2). CI also builds the release
+  APK, checks that no log call survived into it (RV-C1), runs with read-only access and pins its actions (RV-C3).
+- Auto-lock rules moved into a tested `AutoLockPolicy` (RV-C5). SECURITY_DESIGN now leads with the design as built
+  (RV-S12).
+
 ## [0.7.7] — 2026-11-28 (versionCode 30)
 
 ### Added

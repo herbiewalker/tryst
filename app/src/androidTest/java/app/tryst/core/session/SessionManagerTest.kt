@@ -77,6 +77,23 @@ class SessionManagerTest {
         assertEquals("Sam", restarted.database().partnerDao().getById("p")?.displayName)
     }
 
+    // The time limits themselves are covered by AutoLockPolicyTest; this is the wiring.
+    @Test
+    fun pickerHandoff_staysUnlockedOnce_thenBackgroundingLocks() = runBlocking {
+        GeneralPreferences(context).setAutoLockTimeoutMs(0L) // the default; don't inherit what another test or run left
+        val manager = newManager()
+        manager.setupPin(pin)
+
+        manager.suppressNextAutoLock()
+        manager.onAppBackgrounded()
+        assertEquals(LockState.Unlocked, manager.state.value)
+        manager.onAppForegrounded()
+        assertEquals(LockState.Unlocked, manager.state.value)
+
+        manager.onAppBackgrounded() // the hand-off grace was used up
+        assertEquals(LockState.Locked, manager.state.value)
+    }
+
     @Test
     fun wrongPin_staysLocked() = runBlocking {
         val manager = newManager()
