@@ -235,6 +235,24 @@ update `tools/dataset/generate_dataset.py` (drop `ORAL_69_SIDE`, move `WATCHING_
 |----|------|---------------|----------|
 | **DEL-1** | **Selective erase** | Settings → only **"Delete all data"** (`ResetDataScreen`, type-DELETE gated). Single-entry delete exists in the editor. | Add scoped deletes: **by date range**, **by partner**, and **bulk-select** entries — choosing the set via the filter layer, each behind a confirm gate. Tie into the deferred **VACUUM-on-delete / secure-delete** hardening so removed rows don't linger in the encrypted DB pages. |
 
+### Requests from GitHub issues #14 to #19 *(added 2026-12-10)*
+Triaged with the owner on 2026-12-10. Placement follows the release plan below; nothing here changes 0.7.8.
+
+| ID | Item | From | Target | Notes |
+|----|------|------|--------|-------|
+| **UX-1** | **Unlocking state after the PIN** | #15 | 0.7.9 | The 1 to 3 s pause after the PIN is the key derivation (slow on purpose) showing a bare window. Show an "Unlocking..." state. RV-P2 (0.9.0) later makes the step itself faster. |
+| **INS-4** | **Calendar heatmap + comparisons** | #14 | after 0.8.0 | Activity heatmap by day and month; partner against partner, period against period (month over month, year over year). Builds on the INS-1 drill-down pages. Per-partner Insights and clickable cards are INS-1 itself. |
+| **LIST-1** | **Long-press menus on Trysts** | #15 | 8.x | List and calendar: edit, delete (confirm), see photos, jump to calendar or list, add on this day, partner chips that open the partner. |
+| **LIST-2** | **Clone a tryst** | #15 | 8.x | From LIST-1's menu: opens the editor prefilled from the chosen tryst, date reset for editing. |
+| **LIST-3** | **Partner photos on tryst cards** | #15 | 8.x | Small partner portraits on the card, as the Partners tab already shows. |
+| **LIST-4** | **Blurred photo backgrounds on cards** | #15 | later, opt-in | Puts photos on the first screen after unlock, the most overlooked surface, so it ships off by default if at all (same reasoning as SEC-2). |
+| **IMP-1** | **Share into Tryst** | #16 | 8.x | Receive images from other apps (share sheet) into the encrypted store. No delete-the-original option: what happens to the source outside Tryst is not Tryst's concern (owner, 2026-12-10). |
+| **PTR-1** | **Partner kinks ("Into: ...")** | #19 | 8.x | Tag a partner from the existing kink catalog (no new list); card shows "Into: A, B, C", two lines max. |
+| **PTR-2** | **User-defined yes/no partner attributes** | #19 | 8.x, needs design | Own list of attributes (e.g. shaved, tattoos, piercings, smoker), built like acts/kinks/orientation, shown compactly on the card. Schema change. |
+| **MED-2** | **Audio clips** | #19 | after MED-1 | Requested per partner. The Media3 player planned for video plays audio too, so this is a small step once [ROADMAP_VIDEO.md](ROADMAP_VIDEO.md) lands. |
+| **SHARE-1** | **Sharing between Tryst users (QR pairing)** | #16, #17, #18 | needs design, no promise | Conflicts with D-1 and the v1 "no social/sharing" scope, so it needs a decision before any code. Idea: a QR code carries only a shared key; data travels as an encrypted file over any app the user picks, so Tryst still never gets network access. Alcove covers the server side. Open questions: what is shared (per tryst or per partner), conflicting logs of the same night, deletes, unpairing after a breakup. Partner comments today go in the tryst note. |
+| *declined* | Screenshot toggle | #14 | none | `FLAG_SECURE` is a hard constraint and stays fixed. Insights export folds into EXP-1. |
+
 ---
 
 ## Engineering, infra & housekeeping backlog *(from the 2026-06-28 holistic review)*
@@ -284,7 +302,7 @@ update `tools/dataset/generate_dataset.py` (drop `ORAL_69_SIDE`, move `WATCHING_
 | Release | Contents | Closes | Schema |
 |---------|----------|--------|--------|
 | **0.7.8** | **Lock & durability patch.** **RV-R1** write `vault.json` durably (AtomicFile + fsync; today a power loss can leave it empty and every byte of data undecryptable). **RV-S1** auto-lock checks elapsed time on return, so a frozen or deferred timer can't leave the app open. **RV-S2** the picker/camera grace still locks if you wander off from the picker. **RV-S3** keyboards told not to learn entries (`IME_FLAG_NO_PERSONALIZED_LEARNING` app-wide), password fields typed as passwords; new THREAT_MODEL R-IME. **RV-S7** overlays hidden over the PIN pad. **RV-S8** copied coordinates marked sensitive. **RV-C1** CI builds and checks the release variant, including a log-strip guard. **RV-C3** workflow `permissions` + SHA-pinned actions. **RV-C5** `AutoLockPolicy` extracted and JVM-tested. **RV-S12** SECURITY_DESIGN matches the code. | (none) | v23 |
-| **0.7.9** | **Lock UX + session robustness.** **RV-I1** PIN backoff before the 10-try self-wipe (30 s / 2 min / 5 min, with a warning), counter persisted before the derive. **RV-I3** lock-now button + launcher shortcut. **RV-S6** PIN required after reboot and every 72 h even with biometrics. **RV-R2** lock waits for in-flight writes; no auto-lock during a backup or restore. **RV-R3** a per-session ViewModel store, so locking drops every ViewModel and its decrypted thumbnails (verify first). **RV-S10** key-material hygiene. `vault.json` gains fields additively (no migration). | (none) | v23 |
+| **0.7.9** | **Lock UX + session robustness.** **RV-I1** PIN backoff before the 10-try self-wipe (30 s / 2 min / 5 min, with a warning), counter persisted before the derive. **RV-I3** lock-now button + launcher shortcut. **RV-S6** PIN required after reboot and every 72 h even with biometrics. **RV-R2** lock waits for in-flight writes; no auto-lock during a backup or restore. **RV-R3** a per-session ViewModel store, so locking drops every ViewModel and its decrypted thumbnails (verify first). **RV-S10** key-material hygiene. **UX-1** an "Unlocking..." state after the PIN (issue #15). `vault.json` gains fields additively (no migration). | (none) | v23 |
 
 **8.x and later**
 
