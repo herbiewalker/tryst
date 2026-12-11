@@ -1,6 +1,6 @@
 # Tryst — Decision Log
 
-> **Status:** Live — decisions through **schema v23** (latest: **D-76**, orgasm details, types for everyone and partner finishes; D-75: a Cycle section in Insights; D-74: cycle days on trysts and a Period filter in Search; D-73: daily symptoms, one shared list logged on period days with a strength; D-72: 0.7.3 slotted in and the rest of 7.x moves up one; D-71: the cycle screens leave off people set as Male; D-70: everyone gets their own color; D-69: orgasm details added as 0.7.6; D-68: restore preview and data-loss warning; D-67: pickable person colors; D-66: periods on the Trysts calendar; D-65: cycle predictions as a range, hidden when irregular; D-64: cycle tracking foundation with per-day flow and "most likely" defaults; D-63: release lines, 7.x is cycle tracking only; D-62: English-only, no translations for now; D-61: album photos get favourite and caption; D-60: photo details captured at import; D-59: orientation as a user-defined catalog; D-58: SEC-2 tier 2 is a
+> **Status:** Live — decisions through **schema v23** (latest: **D-78**, wrong-PIN waits and biometric re-auth; D-77: code-review hardening on the roadmap; D-76: orgasm details, types for everyone and partner finishes; D-75: a Cycle section in Insights; D-74: cycle days on trysts and a Period filter in Search; D-73: daily symptoms, one shared list logged on period days with a strength; D-72: 0.7.3 slotted in and the rest of 7.x moves up one; D-71: the cycle screens leave off people set as Male; D-70: everyone gets their own color; D-69: orgasm details added as 0.7.6; D-68: restore preview and data-loss warning; D-67: pickable person colors; D-66: periods on the Trysts calendar; D-65: cycle predictions as a range, hidden when irregular; D-64: cycle tracking foundation with per-day flow and "most likely" defaults; D-63: release lines, 7.x is cycle tracking only; D-62: English-only, no translations for now; D-61: album photos get favourite and caption; D-60: photo details captured at import; D-59: orientation as a user-defined catalog; D-58: SEC-2 tier 2 is a
 > presence-only re-auth via BiometricPrompt with device-credential fallback — no CryptoObject,
 > no DEK touch, v0.5.7).
 > D-42 records storing the search history in the encrypted DB rather than prefs.
@@ -896,6 +896,19 @@
   **0.7.8 as built:** the picker, camera and file-picker hand-off gets **5 minutes**, not the 2 in RV-S2 (owner's
   call: 2 is short for a camera session, and losing it also drops unsaved edits). 5 is also the longest auto-lock
   setting, so a hand-off never allows more than a user can already choose.
+
+- **D-78 (2026-12-11) Wrong-PIN waits, a recent PIN for biometrics, and an Unlocking state (0.7.9, slice A, no
+  schema change).** From D-77's 0.7.9 list (RV-I1, RV-S6, UX-1, the vault part of RV-S10). Waits of 30 s, 2 min and
+  5 min start at the 5th, 7th and 9th wrong PIN; the wipe stays at 10. The count is written before the key
+  derivation, so a kill mid-check can't skip it. Biometric unlock is offered only on the same boot and within 72
+  hours of the last PIN entry. Two choices differ from the audit text: (1) the "last PIN" and lockout stamps use
+  the monotonic clock plus the boot count, with the wall clock only as the after-reboot fallback for lockouts, so
+  changing the phone's clock can't extend or shorten a wait or stretch the 72 hours; (2) the 72 hours is a constant,
+  not a setting, matching Android's own strong-auth timeout. `vault.json` gains optional fields, so no migration;
+  an older file simply has none, which means the first launch after the update asks for the PIN once before
+  biometrics work again. The PIN stays a `String` in memory (documented in SECURITY_DESIGN); the key copies in the
+  vault are zeroed. No new permission and no exported component. The Quick Settings tile from RV-I3 stays out
+  unless asked.
 
 > **Standing follow-ups (not blockers, tracked here as pointers):**
 > **history filters/search** (deferred features, ROADMAP M3 — **filters/search shipped in v0.4.0**;

@@ -16,6 +16,7 @@ package app.tryst.ui
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -112,6 +113,37 @@ class AppSmokeTest {
             compose.waitUntilDoesNotExist(hasText(str(R.string.history_empty)), 10_000)
             val saved = runBlocking { session.database().encounterDao().observeAllWithDetails().first() }
             assertEquals(1, saved.size)
+        }
+    }
+
+    /** RV-I1: five wrong PINs start a wait with a countdown, warn about the wipe, and disable the pad. */
+    @Test
+    fun fiveWrongPinsStartTheCountdownAndDisableThePad() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            awaitText(str(R.string.welcome_get_started))
+            compose.onNodeWithText(str(R.string.welcome_get_started)).performClick()
+            awaitText(str(R.string.setup_create_title))
+            enterPin(pin)
+            awaitText(str(R.string.setup_confirm_title))
+            enterPin(pin)
+            awaitText(str(R.string.history_empty))
+
+            compose.runOnIdle { session.lock() }
+            awaitText(str(R.string.lock_pin_title))
+            // Each try runs the slow key derivation, so wait for the pad to come back between them.
+            repeat(5) {
+                enterPin("000000")
+                compose.waitUntil(30_000) { session.vaultStatus().failedAttempts == it + 1 }
+                compose.waitUntilAtLeastOneExists(hasText(str(R.string.lock_unlocking)).not(), 30_000)
+            }
+
+            // The wait is on screen, and the keys no longer respond.
+            val lockedPrefix = str(R.string.lock_locked_out).substringBefore("%")
+            compose.waitUntilAtLeastOneExists(hasText(lockedPrefix, substring = true), 10_000)
+            compose.onNodeWithText("1").assertIsNotEnabled()
+            // Five tries left: the warning says so.
+            compose.onNodeWithText("5 more wrong PINs erase everything.").assertExists()
+            assertEquals(LockState.Locked, session.state.value)
         }
     }
 }

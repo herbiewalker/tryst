@@ -76,6 +76,13 @@
     <string name="lock_biometric_subtitle">Confirm your fingerprint</string>
     <string name="lock_biometric_unavailable">Biometric unavailable — use your PIN.</string>
     <string name="lock_use_biometric">Use biometric</string>
+    <string name="lock_biometric_needs_pin">Enter your PIN to re-enable fingerprint unlock.</string>
+    <string name="lock_unlocking">Unlocking...</string>
+    <string name="lock_locked_out">Too many wrong PINs. Try again in %1$s.</string>
+    <plurals name="lock_warning_erase">
+        <item quantity="one">%1$d more wrong PIN erases everything.</item>
+        <item quantity="other">%1$d more wrong PINs erase everything.</item>
+    </plurals>
     <string name="cd_pin_progress">PIN: %1$d of %2$d digits entered</string>
     <string name="cd_pin_delete">Delete</string>
 

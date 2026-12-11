@@ -29,7 +29,28 @@ guarantee against forensic seizure in exchange for not having to remember a pass
     upgradeable to Argon2id).
 - **Unlock:** the Keystore strips the outer layer; the entered PIN derives `pinKey` to strip the
   inner layer → DEK in memory. A wrong PIN causes an AEAD auth failure → failed-attempt counter.
-- **Lockout:** after 10 failed attempts the vault self-wipes (wrapped blobs + Keystore keys deleted).
+- **Lockout (0.7.9, D-78):** after 10 failed attempts the vault self-wipes (wrapped blobs + Keystore keys deleted).
+  Before that, tries are slowed: from the 5th wrong PIN the next try is refused for 30 s, from the 7th for 2 min and
+  at the 9th for 5 min (`VaultPolicy.lockoutMsAfter`). A refused try is not checked and not counted. The lock screen
+  shows the countdown and disables the pad, and from the 5th miss it says how many more wrong PINs erase everything.
+  The count is **written to disk before the key derivation starts**, so killing the app mid-check can't skip a
+  count; a try that was counted but never finished stays counted. A good PIN clears the count and any wait.
+  The wait is stored in `vault.json` as both a monotonic end time and a wall-clock end time. Inside one boot the
+  monotonic clock decides, so moving the clock changes nothing. After a reboot (the boot count changed, or the
+  monotonic clock went backwards) the wall clock takes over, which root can move; that is accepted, since a rooted
+  device is the residual risk below and RV-S4 (0.9.0) covers it. The wait is capped at its own window, so a wrong
+  wall clock can't lock the owner out for longer.
+- **Biometric needs a recent PIN (0.7.9, RV-S6):** each good PIN entry stamps `vault.json` with the monotonic time
+  and the boot count (`Settings.Global.BOOT_COUNT`). The lock screen offers biometric unlock only on the same boot
+  and within 72 hours of that stamp (`VaultPolicy.biometricEligible`); otherwise it asks for the PIN and says why.
+  The PIN stays the root of trust and the data-encryption key itself is unchanged, so this is a policy on the lock
+  screen, not a new cryptographic layer. A vault written before 0.7.9 has no stamp, so the first launch after the
+  update asks for the PIN once.
+- **Key copies are zeroed (0.7.9, RV-S10, vault part):** the derived PIN key, the Keystore-unwrapped inner blob and
+  the checked DEK copy are cleared in `finally` blocks on every path in `Vault.unlock`, `verifyPin` and `persist`.
+  The PIN itself still travels as an immutable `String` from the keypad; switching that path to a character array
+  that is cleared after the derive is possible, but adds little while the Keystore key and the PBKDF2 output are the
+  real protection, so it is documented rather than changed.
 - **Durable writes (0.7.8):** `vault.json` and `bio.json` are written through `android.util.AtomicFile`, so the new
   copy is forced to disk before it replaces the old one. A crash or power loss leaves one or the other, never an
   empty file. This matters because `vault.json` holds the only wrapped copy of the DEK.

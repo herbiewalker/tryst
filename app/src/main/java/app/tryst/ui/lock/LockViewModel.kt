@@ -14,12 +14,16 @@
 package app.tryst.ui.lock
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.tryst.R
+import app.tryst.core.security.LockedOutException
+import app.tryst.core.security.VaultStatus
 import app.tryst.core.security.VaultWipedException
 import app.tryst.core.security.WrongPinException
 import app.tryst.core.session.LockState
@@ -29,6 +33,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.crypto.Cipher
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,7 +67,46 @@ class LockViewModel @Inject constructor(
         }
     }
 
+    /** Wrong-PIN count, lockout and biometric eligibility, as of the last [refreshStatus]. */
+    var status by mutableStateOf(VaultStatus.NONE)
+        private set
+
+    /** Milliseconds left before the PIN pad accepts input again; 0 when it does. Ticks while locked out. */
+    var lockoutRemainingMs by mutableLongStateOf(0L)
+        private set
+
+    private var countdown: Job? = null
+
+    /**
+     * Re-reads the vault state. Call when the lock screen appears and after every try. Starts the
+     * countdown when a lockout is running, and returns the fresh status.
+     */
+    fun refreshStatus(): VaultStatus {
+        val fresh = session.vaultStatus()
+        status = fresh
+        startCountdown(fresh.lockoutRemainingMs)
+        return fresh
+    }
+
+    private fun startCountdown(remainingMs: Long) {
+        countdown?.cancel()
+        lockoutRemainingMs = remainingMs
+        if (remainingMs <= 0L) return
+        val end = SystemClock.elapsedRealtime() + remainingMs
+        countdown = viewModelScope.launch {
+            while (true) {
+                val left = end - SystemClock.elapsedRealtime()
+                if (left <= 0L) break
+                lockoutRemainingMs = left
+                delay(COUNTDOWN_TICK_MS)
+            }
+            lockoutRemainingMs = 0L
+            error = null // the old "Incorrect PIN" no longer applies once the pad is usable again
+        }
+    }
+
     fun unlock(pin: String) {
+        if (lockoutRemainingMs > 0L) return
         viewModelScope.launch {
             busy = true
             error = null
@@ -69,11 +114,15 @@ class LockViewModel @Inject constructor(
                 session.unlockWithPin(pin)
             } catch (e: WrongPinException) {
                 error = context.getString(R.string.lock_error_wrong_pin, e.attemptsRemaining)
+            } catch (e: LockedOutException) {
+                startCountdown(e.remainingMs)
             } catch (e: VaultWipedException) {
                 error = context.getString(R.string.lock_error_wiped)
             } catch (e: Exception) {
                 error = context.getString(R.string.lock_error_unlock_failed, e.message)
             } finally {
+                // After a good unlock the lock screen is already gone and this is a cheap no-op read.
+                if (error != null || lockoutRemainingMs > 0L) refreshStatus()
                 busy = false
             }
         }
@@ -134,6 +183,10 @@ class LockViewModel @Inject constructor(
     fun disableBiometric() = session.disableBiometric()
 
     fun deleteAllData() = session.deleteAllData()
+
+    private companion object {
+        const val COUNTDOWN_TICK_MS = 250L
+    }
 
     fun unlockWithBiometric(authenticatedCipher: Cipher) {
         viewModelScope.launch {

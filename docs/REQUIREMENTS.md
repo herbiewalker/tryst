@@ -130,6 +130,11 @@ with deeply personal data. Inspired by the iOS app *Nice*.
   types, partners' types and where partners finished; Search can filter and find trysts by type. The editor gives
   each orgasm one combined chip row, leaves out finish locations for anyone set as Female, and suggests chips from
   each person's own picks.
+- **FR-37** **Wrong-PIN waits and biometric re-auth** (0.7.9, D-78, no schema change). After the 5th, 7th and 9th
+  wrong PIN the pad is disabled for 30 s, 2 min and 5 min with a countdown, and from the 5th the lock screen
+  warns how many more wrong PINs erase everything; the 10th still wipes. Fingerprint unlock is offered only on the
+  same boot and within 72 hours of the last PIN entry; otherwise the lock screen asks for the PIN. While the PIN is
+  being checked the lock screen shows an "Unlocking..." state.
 
 ## 5. Non-functional requirements
 

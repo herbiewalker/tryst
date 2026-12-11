@@ -19,6 +19,7 @@ import app.tryst.core.prefs.GeneralPreferences
 import app.tryst.core.security.BiometricVault
 import app.tryst.core.security.SessionKeys
 import app.tryst.core.security.Vault
+import app.tryst.core.security.VaultStatus
 import app.tryst.core.security.VaultWipedException
 import app.tryst.data.db.TrystDatabase
 import app.tryst.data.db.TrystDatabaseFactory
@@ -80,7 +81,7 @@ class SessionManager @Inject constructor(
         openSession(vault.setup(pin))
     }
 
-    /** Unlock with [pin]. Throws WrongPinException / VaultWipedException on failure. */
+    /** Unlock with [pin]. Throws WrongPinException / LockedOutException / VaultWipedException on failure. */
     suspend fun unlockWithPin(pin: String) = withContext(Dispatchers.IO) {
         val unlocked = try {
             vault.unlock(pin)
@@ -91,6 +92,9 @@ class SessionManager @Inject constructor(
         }
         openSession(unlocked)
     }
+
+    /** Wrong-PIN count, lockout left and biometric eligibility, for the lock screen. */
+    fun vaultStatus(): VaultStatus = vault.status()
 
     // --- Biometric unlock (see BiometricVault) -----------------------------------------
 

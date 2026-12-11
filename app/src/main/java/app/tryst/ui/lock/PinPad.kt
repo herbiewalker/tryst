@@ -36,8 +36,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -79,6 +81,8 @@ fun PinPad(
     enabled: Boolean,
     onPinComplete: (String) -> Unit,
     modifier: Modifier = Modifier,
+    busy: Boolean = false,
+    notice: String? = null,
 ) {
     var pin by remember { mutableStateOf("") }
     val haptics = rememberHaptics()
@@ -119,12 +123,28 @@ fun PinPad(
         PinDots(filled = pin.length, modifier = Modifier.offset { IntOffset(shakeOffset, 0) })
         Spacer(Modifier.height(16.dp))
 
+        // The PIN check and database open take a second or two; show that it's working, not frozen.
+        if (busy) {
+            LinearProgressIndicator(modifier = Modifier.width(120.dp))
+            Spacer(Modifier.height(8.dp))
+        }
         Text(
             text = error ?: " ",
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
+        // A running message such as the lockout countdown. Kept apart from [error] so each tick doesn't
+        // restart the shake and buzz.
+        if (notice != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = notice,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
 
         Spacer(Modifier.height(24.dp))
         Keypad(

@@ -93,6 +93,8 @@
   **PIN** is the fallback and root of trust.
 - **R-PIN** A 6-digit PIN is brute-forceable in principle. The hardware-bound outer wrap means a disk
   image alone can't crack it, but a rooted live device could try on-device; mitigated (not eliminated)
-  by the slow KDF and the 10-attempt self-wipe. A user passphrase would be strictly stronger.
+  by the slow KDF, growing waits from the 5th wrong PIN (30 s, 2 min, 5 min; D-78) and the 10-attempt
+  self-wipe. The waits also stop someone mashing the pad from erasing everything in seconds. A user
+  passphrase would be strictly stronger.
 - **R4** Forensic tools may detect the app's *presence* even if content is encrypted (no deniability
   until/unless decoy mode is built).

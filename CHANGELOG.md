@@ -23,6 +23,16 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
 - **Overlays** (RV-S7). Other apps' floating windows are hidden while Tryst is open. This adds the
   `HIDE_OVERLAY_WINDOWS` permission, which grants no data access.
 - **Copied coordinates** (RV-S8) are marked sensitive, so the clipboard preview doesn't show them.
+- **Wrong-PIN waits** (RV-I1, D-78). Someone mashing the keypad could erase everything in seconds. After the 5th,
+  7th and 9th wrong PIN the pad now waits 30 s, 2 min and 5 min, with a countdown, and from the 5th the lock
+  screen says how many more wrong PINs erase everything. The 10th still wipes. Each try is counted before it is
+  checked.
+- **Fingerprint unlock needs a recent PIN** (RV-S6). Fingerprint is offered only on the same boot and within 72
+  hours of the last PIN entry. After an update, the first unlock asks for the PIN once.
+- Key copies in the vault are cleared from memory on every path (RV-S10, part).
+
+### Changed
+- The lock screen shows an "Unlocking..." state while the PIN is checked (UX-1, issue #15).
 
 ### Fixed
 - **Key file writes** (RV-R1) are forced to disk before replacing the old file, so a crash or power loss can't
