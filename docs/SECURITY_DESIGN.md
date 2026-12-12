@@ -46,6 +46,11 @@ guarantee against forensic seizure in exchange for not having to remember a pass
   The PIN stays the root of trust and the data-encryption key itself is unchanged, so this is a policy on the lock
   screen, not a new cryptographic layer. A vault written before 0.7.9 has no stamp, so the first launch after the
   update asks for the PIN once.
+- **Lock waits for work in flight (0.7.9, RV-R2):** `SessionManager.withSession` marks a save, delete, backup or restore as
+  in flight. Locking shows the lock screen at once but keeps the database and keys open until that work ends, or
+  5 seconds, whichever is first, then closes the database and zeroes the DEK and the cached media key. A backup or
+  restore also holds off the background auto-lock and applies it when it ends. The media key is derived once per
+  session (RV-S10) instead of a new copy per photo.
 - **Key copies are zeroed (0.7.9, RV-S10, vault part):** the derived PIN key, the Keystore-unwrapped inner blob and
   the checked DEK copy are cleared in `finally` blocks on every path in `Vault.unlock`, `verifyPin` and `persist`.
   The PIN itself still travels as an immutable `String` from the keypad; switching that path to a character array

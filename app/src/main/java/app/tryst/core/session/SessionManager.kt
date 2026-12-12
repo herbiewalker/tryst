@@ -64,14 +64,26 @@ class SessionManager @Inject constructor(
 
     @Volatile private var db: TrystDatabase? = null
 
+    private var mediaKeyCache: ByteArray? = null
+
+    // Work in flight (see withSession). A lock asked for meanwhile flips the state at once and finishes when it ends.
+    private var inFlight = 0
+    private var longRunning = 0
+    private var lockPending = false
+    private var autoLockDeferred = false
+
     /** When to lock after a trip to the background. Elapsed realtime, so time asleep counts. */
     private val autoLock = AutoLockPolicy { SystemClock.elapsedRealtime() }
 
     /** The open database. Throws if accessed while locked. */
     fun database(): TrystDatabase = db ?: error("Database accessed while locked")
 
-    /** Media encryption key for the current session. Throws if locked. */
-    fun mediaKey(): ByteArray = SessionKeys.mediaKey(dek ?: error("Locked"))
+    /**
+     * Media encryption key for the current session. Throws if locked. Derived once per session and cached, so the
+     * key is one array to zero on lock instead of a fresh copy per photo (RV-S10). Callers must not modify it.
+     */
+    @Synchronized
+    fun mediaKey(): ByteArray = mediaKeyCache ?: SessionKeys.mediaKey(dek ?: error("Locked")).also { mediaKeyCache = it }
 
     /** First-run: create the vault with [pin] and open a session. */
     suspend fun setupPin(pin: String) = withContext(Dispatchers.IO) {
@@ -134,6 +146,9 @@ class SessionManager @Inject constructor(
     /** Irreversibly destroy ALL app data: keys, database, and encrypted media. Returns to setup. */
     @Synchronized
     fun deleteAllData() {
+        lockPending = false
+        mediaKeyCache?.fill(0)
+        mediaKeyCache = null
         db?.close()
         db = null
         dek?.fill(0)
@@ -166,11 +181,11 @@ class SessionManager @Inject constructor(
         pendingLock?.cancel()
         val lockAfter = autoLock.onBackgrounded(generalPreferences.autoLockTimeoutMs.value)
         if (lockAfter <= 0L) {
-            lock()
+            autoLockNow()
         } else {
             pendingLock = lockScope.launch {
                 delay(lockAfter)
-                lock()
+                autoLockNow()
             }
         }
     }
@@ -182,21 +197,96 @@ class SessionManager @Inject constructor(
     fun onAppForegrounded() {
         pendingLock?.cancel()
         pendingLock = null
-        if (autoLock.shouldLockOnForeground()) lock()
+        if (autoLock.shouldLockOnForeground()) autoLockNow()
     }
 
-    /** Clear all in-memory secrets and lock the app. */
+    /**
+     * Lock the app. The screen flips to the lock screen at once. If saves or restores are in flight (see
+     * [withSession]) the database and keys stay open for up to [LOCK_GRACE_MS] so they can finish instead of being
+     * cut off half-written; otherwise everything is cleared right here.
+     */
     @Synchronized
     fun lock() {
+        if (inFlight == 0) {
+            clearSecrets()
+            return
+        }
+        if (lockPending) return
+        lockPending = true
+        _state.value = if (vault.isInitialized()) LockState.Locked else LockState.NeedsSetup
+        lockScope.launch {
+            delay(LOCK_GRACE_MS)
+            forceClear() // took too long: cut it off rather than leave the keys in memory
+        }
+    }
+
+    /** Close the database and zero every key. Callers hold the monitor. */
+    private fun clearSecrets() {
+        lockPending = false
+        autoLockDeferred = false
         db?.close()
         db = null
         dek?.fill(0)
         dek = null
+        mediaKeyCache?.fill(0)
+        mediaKeyCache = null
         _state.value = if (vault.isInitialized()) LockState.Locked else LockState.NeedsSetup
     }
 
     @Synchronized
+    private fun forceClear() {
+        if (lockPending) clearSecrets()
+    }
+
+    /**
+     * Run [block] as work that needs the open database or keys, such as a save or a delete. A lock asked for while
+     * it runs waits for it (up to [LOCK_GRACE_MS]) before closing the database. Throws [SessionLockedException]
+     * if the app is already locked, so late work from a screen that was just locked away stops cleanly.
+     *
+     * With [longRunning] (backup and restore) the background auto-lock is also held off until it ends, then
+     * applied. Locking by hand still locks at once, with the same grace period.
+     */
+    suspend fun <T> withSession(longRunning: Boolean = false, block: suspend () -> T): T {
+        enter(longRunning)
+        try {
+            return block()
+        } finally {
+            exit(longRunning)
+        }
+    }
+
+    @Synchronized
+    private fun enter(longRunning: Boolean) {
+        if (lockPending || db == null) throw SessionLockedException()
+        inFlight++
+        if (longRunning) this.longRunning++
+    }
+
+    @Synchronized
+    private fun exit(longRunning: Boolean) {
+        inFlight--
+        if (longRunning) this.longRunning--
+        if (inFlight == 0 && lockPending) {
+            clearSecrets()
+        } else if (this.longRunning == 0 && autoLockDeferred) {
+            autoLockDeferred = false
+            lock()
+        }
+    }
+
+    /** The background auto-lock: holds off while a backup or restore runs, then locks when it ends. */
+    @Synchronized
+    private fun autoLockNow() {
+        if (longRunning > 0) {
+            autoLockDeferred = true
+        } else {
+            lock()
+        }
+    }
+
+    @Synchronized
     private fun openSession(newDek: ByteArray) {
+        if (lockPending) clearSecrets() // an earlier lock was still waiting on work; finish it before reopening
         val database = databaseFactory.create(SessionKeys.databaseKey(newDek))
         database.openHelper.writableDatabase // force-open so a bad key fails here, not later
         dek = newDek
@@ -213,6 +303,14 @@ class SessionManager @Inject constructor(
     }
 
     private fun initialState(): LockState = if (vault.isInitialized()) LockState.Locked else LockState.NeedsSetup
+
+    companion object {
+        /** How long a lock waits for work in flight before cutting it off. */
+        const val LOCK_GRACE_MS = 5_000L
+    }
 }
+
+/** Thrown by [SessionManager.withSession] when the app is locked, so late work from a locked-away screen stops cleanly. */
+class SessionLockedException : IllegalStateException("Locked")
 
 // ⏣ HW ⏣ · code · tools · homelab · ⏣ HW ⏣

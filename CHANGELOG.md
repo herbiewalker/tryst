@@ -35,6 +35,10 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
 - The lock screen shows an "Unlocking..." state while the PIN is checked (UX-1, issue #15).
 - **A lock button** (RV-I3) sits in the top bar of every main tab, and the launcher gets a "Lock Tryst" shortcut
   (long-press the icon). Both lock at once.
+- **Locking waits for a save** (RV-R2). A lock while a save, delete, backup or restore is running shows the lock
+  screen at once but lets that work finish first (up to 5 seconds), so nothing is left half-written. A backup or
+  restore also holds off the background auto-lock until it ends. The photo key is now kept once per session and
+  cleared on lock (RV-S10).
 
 ### Fixed
 - **Key file writes** (RV-R1) are forced to disk before replacing the old file, so a crash or power loss can't

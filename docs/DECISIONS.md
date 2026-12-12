@@ -908,6 +908,10 @@
   an older file simply has none, which means the first launch after the update asks for the PIN once before
   biometrics work again. The PIN stays a `String` in memory (documented in SECURITY_DESIGN); the key copies in the
   vault are zeroed. No new permission and no exported component. Lock now (slice B): a top-bar button on each main tab plus a static launcher shortcut to a non-exported, UI-less activity. The Quick Settings tile from RV-I3 stays out
+  Slice C (RV-R2, RV-S10): `SessionManager.withSession` gate. `lock()` flips the state at once and waits up to 5 s
+  (constant, not a setting) for in-flight work; backup and restore also defer the background auto-lock. A manual lock
+  still takes effect after the same grace. Late work from a locked-away screen throws `SessionLockedException` and
+  is dropped (nothing written). The media key is cached per session and zeroed with the DEK.
   unless asked.
 
 > **Standing follow-ups (not blockers, tracked here as pointers):**

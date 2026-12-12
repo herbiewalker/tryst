@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.tryst.R
 import app.tryst.core.prefs.GalleryPreferences
+import app.tryst.core.session.SessionLockedException
 import app.tryst.data.db.entity.Initiator
 import app.tryst.data.db.entity.Mood
 import app.tryst.data.db.entity.PartnerEntity
@@ -548,14 +549,23 @@ class GalleryViewModel @Inject constructor(
         thumbCache.evictAll()
         // Leaving the screen inside the window still deletes: viewModelScope is gone, so finish on a short-lived scope.
         val pending = pendingDeletes.value
-        if (pending.isNotEmpty()) CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { deletePhotos(pending) }
+        if (pending.isNotEmpty()) {
+            // If a lock got there first the session is gone; the photos stay, which is the safe side.
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { runCatching { deletePhotos(pending) } }
+        }
     }
 
     private suspend fun deletePhotos(photos: List<GalleryPhoto>) {
-        val encounterMedia = photos.mapNotNull { it.media }
-        val portraitBlobIds = photos.filter { it.source is GalleryPhoto.Source.Person }.map { it.blobId }
-        encounterRepository.deleteMedia(encounterMedia)
-        portraitBlobIds.forEach { personPhotoRepository.deleteByBlobId(it) }
+        try {
+            session.withSession {
+                val encounterMedia = photos.mapNotNull { it.media }
+                val portraitBlobIds = photos.filter { it.source is GalleryPhoto.Source.Person }.map { it.blobId }
+                encounterRepository.deleteMedia(encounterMedia)
+                portraitBlobIds.forEach { personPhotoRepository.deleteByBlobId(it) }
+            }
+        } catch (_: SessionLockedException) {
+            // Locked in the meantime: the photos stay.
+        }
     }
 
     /** Reassign only applies to encounter photos — portraits belong to a person, not a tryst. */

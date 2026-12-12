@@ -58,8 +58,16 @@ class BackupManager @Inject constructor(
     private val session: SessionManager,
     private val mediaStore: EncryptedMediaStore,
 ) {
-    @Suppress("CyclomaticComplexMethod") // Straight-line assembly of the backup container (header + zip entries).
+    /** Writes an encrypted backup to [out]. Counts as long-running work: no auto-lock while it runs (RV-R2). */
     suspend fun export(
+        password: String,
+        out: OutputStream,
+        includeSettings: Boolean = true,
+        onProgress: (BackupProgress) -> Unit = {},
+    ): ExportResult = session.withSession(longRunning = true) { exportInternal(password, out, includeSettings, onProgress) }
+
+    @Suppress("CyclomaticComplexMethod") // Straight-line assembly of the backup container (header + zip entries).
+    private suspend fun exportInternal(
         password: String,
         out: OutputStream,
         includeSettings: Boolean = true,
@@ -145,7 +153,7 @@ class BackupManager @Inject constructor(
     ): ImportResult {
         val tracker = ReadTracker()
         try {
-            return importInternal(password, input, wipeFirst, onProgress, tracker)
+            return session.withSession(longRunning = true) { importInternal(password, input, wipeFirst, onProgress, tracker) }
         } catch (e: BackupException) {
             throw e
         } catch (e: Exception) {

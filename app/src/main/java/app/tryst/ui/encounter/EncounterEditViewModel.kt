@@ -25,6 +25,7 @@ import androidx.lifecycle.viewModelScope
 import app.tryst.R
 import app.tryst.core.prefs.GalleryPreferences
 import app.tryst.core.prefs.GeneralPreferences
+import app.tryst.core.session.SessionLockedException
 import app.tryst.core.session.SessionManager
 import app.tryst.data.cycle.CycleDayInfo
 import app.tryst.data.cycle.CycleDays
@@ -491,6 +492,7 @@ class EncounterEditViewModel @Inject constructor(
         uiState = uiState.copy(ejaculations = uiState.ejaculations + (orgasmIndex to (current + "custom:$id")))
     }
 
+    @Suppress("LongMethod") // one straight-line save: entity, then the gated write and photo attach.
     fun save(onDone: () -> Unit) {
         val s = uiState
         viewModelScope.launch {
@@ -526,23 +528,32 @@ class EncounterEditViewModel @Inject constructor(
                 createdAt = if (s.isEditing) createdAt else now,
                 updatedAt = now,
             )
-            encounters.save(entity, partnerIds = s.selectedPartnerIds.toList())
-            // Encrypt + attach newly-picked photos and remove any the user dropped (after the
-            // encounter row exists, so the media FK is satisfied).
+            // One unit of work: a lock asked for meanwhile waits for it, so a save is never left half-written (RV-R2).
             var failedPhotos = 0
-            withContext(Dispatchers.IO) {
-                s.pendingPhotos.forEach { photo ->
-                    // A photo that cannot be read must not vanish silently: count it and tell the user after saving.
-                    val attached = runCatching {
-                        PhotoSource.open(context, photo.uri)?.use {
-                            encounters.attachMedia(id, photo.mimeType, it, now, originalName = PhotoSource.displayName(context, photo.uri))
+            val finished = try {
+                session.withSession {
+                    encounters.save(entity, partnerIds = s.selectedPartnerIds.toList())
+                    // Encrypt + attach newly-picked photos and remove any the user dropped (after the
+                    // encounter row exists, so the media FK is satisfied).
+                    withContext(Dispatchers.IO) {
+                        s.pendingPhotos.forEach { photo ->
+                            // A photo that cannot be read must not vanish silently: count it and tell the user after saving.
+                            val attached = runCatching {
+                                PhotoSource.open(context, photo.uri)?.use {
+                                    encounters.attachMedia(id, photo.mimeType, it, now, originalName = PhotoSource.displayName(context, photo.uri))
+                                }
+                            }.getOrNull()
+                            if (attached == null) failedPhotos++
                         }
-                    }.getOrNull()
-                    if (attached == null) failedPhotos++
+                        removedExisting.forEach { encounters.deleteMedia(it) }
+                        s.pendingPhotos.forEach { it.tempFile?.delete() } // remove plaintext camera temps
+                    }
                 }
-                removedExisting.forEach { encounters.deleteMedia(it) }
-                s.pendingPhotos.forEach { it.tempFile?.delete() } // remove plaintext camera temps
+                true
+            } catch (_: SessionLockedException) {
+                false // locked before it started; nothing was written
             }
+            if (!finished) return@launch
             if (failedPhotos > 0) {
                 android.widget.Toast.makeText(
                     context,
@@ -562,8 +573,13 @@ class EncounterEditViewModel @Inject constructor(
     fun delete(onDone: () -> Unit) {
         val id = loadedId ?: return onDone()
         viewModelScope.launch {
-            encounters.get(id)?.let { encounters.delete(it.encounter) }
-            onDone()
+            val done = try {
+                session.withSession { encounters.get(id)?.let { encounters.delete(it.encounter) } }
+                true
+            } catch (_: SessionLockedException) {
+                false
+            }
+            if (done) onDone()
         }
     }
 }

@@ -77,6 +77,61 @@ class SessionManagerTest {
         assertEquals("Sam", restarted.database().partnerDao().getById("p")?.displayName)
     }
 
+    /** RV-R2: a lock asked for mid-save shows the lock screen at once but lets the save finish first. */
+    @Test
+    fun lockWaitsForWorkInFlight(): Unit = runBlocking {
+        val manager = newManager()
+        manager.setupPin(pin)
+        val key = manager.mediaKey()
+
+        manager.withSession {
+            manager.lock()
+            assertEquals(LockState.Locked, manager.state.value) // the screen goes at once
+            manager.database().partnerDao().getById("none") // ...but the database is still open for the save
+            assertThrows(SessionLockedException::class.java) { runBlocking { manager.withSession { } } } // no new work starts
+        }
+
+        assertThrows(IllegalStateException::class.java) { manager.database() } // closed once the save ended
+        assertEquals(true, key.all { it == 0.toByte() }) // and the key is zeroed
+    }
+
+    /** RV-S10: the media key is derived once per session, and zeroed on lock. */
+    @Test
+    fun mediaKeyIsCachedAndZeroedOnLock(): Unit = runBlocking {
+        val manager = newManager()
+        manager.setupPin(pin)
+        val key = manager.mediaKey()
+        assertEquals(true, key === manager.mediaKey())
+        assertEquals(false, key.all { it == 0.toByte() })
+        manager.lock()
+        assertEquals(true, key.all { it == 0.toByte() })
+    }
+
+    /** RV-R2: work that outlives the grace period is cut off rather than keeping the keys in memory. */
+    @Test
+    fun lockCutsOffWorkThatTakesTooLong(): Unit = runBlocking {
+        val manager = newManager()
+        manager.setupPin(pin)
+        manager.withSession {
+            manager.lock()
+            kotlinx.coroutines.delay(SessionManager.LOCK_GRACE_MS + 1_000)
+            assertThrows(IllegalStateException::class.java) { manager.database() }
+        }
+    }
+
+    /** RV-R2: no background auto-lock during a backup or restore; it applies when that ends. */
+    @Test
+    fun autoLockWaitsForALongRunningJob(): Unit = runBlocking {
+        GeneralPreferences(context).setAutoLockTimeoutMs(0L)
+        val manager = newManager()
+        manager.setupPin(pin)
+        manager.withSession(longRunning = true) {
+            manager.onAppBackgrounded()
+            assertEquals(LockState.Unlocked, manager.state.value)
+        }
+        assertEquals(LockState.Locked, manager.state.value)
+    }
+
     // The time limits themselves are covered by AutoLockPolicyTest; this is the wiring.
     @Test
     fun pickerHandoff_staysUnlockedOnce_thenBackgroundingLocks() = runBlocking {
