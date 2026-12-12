@@ -146,6 +146,39 @@ class AppSmokeTest {
             assertEquals(LockState.Locked, session.state.value)
         }
     }
+
+    private fun setUpAndUnlock() {
+        awaitText(str(R.string.welcome_get_started))
+        compose.onNodeWithText(str(R.string.welcome_get_started)).performClick()
+        awaitText(str(R.string.setup_create_title))
+        enterPin(pin)
+        awaitText(str(R.string.setup_confirm_title))
+        enterPin(pin)
+        awaitText(str(R.string.history_empty))
+    }
+
+    /** RV-I3: the lock button in a tab's top bar locks at once. */
+    @Test
+    fun theTopBarLockButtonLocks() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            setUpAndUnlock()
+            compose.onNodeWithContentDescription(str(R.string.settings_lock_now)).performClick()
+            awaitText(str(R.string.lock_pin_title))
+            assertEquals(LockState.Locked, session.state.value)
+        }
+    }
+
+    /** RV-I3: the launcher shortcut's target locks without showing anything, and works from outside the app. */
+    @Test
+    fun theLockShortcutLocksAndFinishes() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            setUpAndUnlock()
+            ActivityScenario.launch(app.tryst.LockShortcutActivity::class.java).use {
+                compose.waitUntil(10_000) { session.state.value == LockState.Locked }
+            }
+            assertEquals(LockState.Locked, session.state.value)
+        }
+    }
 }
 
 // ⏣ HW ⏣ · code · tools · homelab · ⏣ HW ⏣

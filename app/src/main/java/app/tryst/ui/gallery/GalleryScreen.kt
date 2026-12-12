@@ -100,6 +100,7 @@ import app.tryst.ui.common.CoachTip
 import app.tryst.ui.common.DateRangePickerDialog
 import app.tryst.ui.common.DecodedImage
 import app.tryst.ui.common.Format
+import app.tryst.ui.common.LockAction
 import app.tryst.ui.common.TooltipIconButton
 import app.tryst.ui.lock.findFragmentActivity
 import app.tryst.ui.search.MoreFiltersActions
@@ -289,6 +290,7 @@ fun GalleryScreen(
                                 }
                             }
                         }
+                        if (!searching) LockAction()
                     },
                 )
             }

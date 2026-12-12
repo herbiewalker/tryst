@@ -77,6 +77,7 @@ import app.tryst.data.stats.Tally
 import app.tryst.ui.achievements.AchievementsTeaser
 import app.tryst.ui.common.DateRangePickerDialog
 import app.tryst.ui.common.DateScopeChips
+import app.tryst.ui.common.LockAction
 import app.tryst.ui.common.TooltipIconButton
 import app.tryst.ui.common.adaptiveContentWidth
 import app.tryst.ui.common.dateScopeDescription
@@ -133,6 +134,7 @@ fun InsightsScreen(
                             Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.cd_customize))
                         }
                     }
+                    if (onBack == null && !editMode) LockAction()
                 },
             )
         },

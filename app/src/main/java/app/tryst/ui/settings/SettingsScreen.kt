@@ -77,6 +77,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tryst.R
 import app.tryst.core.prefs.ThemeMode
 import app.tryst.core.prefs.WeekStart
+import app.tryst.ui.common.LockAction
 import app.tryst.ui.common.SingleSelectChips
 import app.tryst.ui.common.adaptiveContentWidth
 import app.tryst.ui.common.rememberHaptics
@@ -230,7 +231,7 @@ fun SettingsScreen(
     val autoLock1mLabel = stringResource(R.string.settings_autolock_1m)
     val autoLock5mLabel = stringResource(R.string.settings_autolock_5m)
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }, actions = { LockAction() }) }) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

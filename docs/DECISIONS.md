@@ -907,7 +907,7 @@
   not a setting, matching Android's own strong-auth timeout. `vault.json` gains optional fields, so no migration;
   an older file simply has none, which means the first launch after the update asks for the PIN once before
   biometrics work again. The PIN stays a `String` in memory (documented in SECURITY_DESIGN); the key copies in the
-  vault are zeroed. No new permission and no exported component. The Quick Settings tile from RV-I3 stays out
+  vault are zeroed. No new permission and no exported component. Lock now (slice B): a top-bar button on each main tab plus a static launcher shortcut to a non-exported, UI-less activity. The Quick Settings tile from RV-I3 stays out
   unless asked.
 
 > **Standing follow-ups (not blockers, tracked here as pointers):**

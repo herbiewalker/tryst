@@ -545,6 +545,8 @@
     <string name="settings_biometric_enable_subtitle">Confirm to allow unlocking Tryst with your fingerprint</string>
     <string name="settings_biometric_error">Biometric unavailable: %1$s</string>
     <string name="settings_lock_now">Lock now</string>
+    <string name="shortcut_lock_short">Lock Tryst</string>
+    <string name="shortcut_lock_long">Lock Tryst now</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System</string>

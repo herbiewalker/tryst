@@ -93,6 +93,7 @@ import app.tryst.ui.common.CARD_THUMB_PX
 import app.tryst.ui.common.DateHeader
 import app.tryst.ui.common.EncounterCard
 import app.tryst.ui.common.Format
+import app.tryst.ui.common.LockAction
 import app.tryst.ui.common.TooltipIconButton
 import app.tryst.ui.common.encounterSharedKey
 import app.tryst.ui.common.rememberHaptics
@@ -171,6 +172,7 @@ fun HistoryScreen(
                             }
                         }
                     }
+                    LockAction()
                 },
             )
         },

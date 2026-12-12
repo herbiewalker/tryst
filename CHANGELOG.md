@@ -33,6 +33,8 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
 
 ### Changed
 - The lock screen shows an "Unlocking..." state while the PIN is checked (UX-1, issue #15).
+- **A lock button** (RV-I3) sits in the top bar of every main tab, and the launcher gets a "Lock Tryst" shortcut
+  (long-press the icon). Both lock at once.
 
 ### Fixed
 - **Key file writes** (RV-R1) are forced to disk before replacing the old file, so a crash or power loss can't

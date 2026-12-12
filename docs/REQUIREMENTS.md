@@ -135,6 +135,9 @@ with deeply personal data. Inspired by the iOS app *Nice*.
   warns how many more wrong PINs erase everything; the 10th still wipes. Fingerprint unlock is offered only on the
   same boot and within 72 hours of the last PIN entry; otherwise the lock screen asks for the PIN. While the PIN is
   being checked the lock screen shows an "Unlocking..." state.
+- **FR-38** **Lock now** (0.7.9, RV-I3). Every main tab (Trysts, Photos, Insights, People, Cycle, Settings) has a lock
+  button in its top bar, and a static launcher shortcut "Lock Tryst" locks without opening the app. The shortcut
+  target has no screen and is not exported.
 
 ## 5. Non-functional requirements
 

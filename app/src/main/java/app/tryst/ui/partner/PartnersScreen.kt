@@ -57,6 +57,7 @@ import app.tryst.data.db.entity.PartnerEntity
 import app.tryst.data.db.entity.ProfileEntity
 import app.tryst.ui.common.DecodedImage
 import app.tryst.ui.common.Format
+import app.tryst.ui.common.LockAction
 import app.tryst.ui.common.TooltipIconButton
 import app.tryst.ui.common.adaptiveContentWidth
 import app.tryst.ui.common.rememberHaptics
@@ -77,7 +78,7 @@ fun PartnersScreen(
     val orientationLabels by viewModel.orientationLabels.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.partners_title)) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.partners_title)) }, actions = { LockAction() }) },
         floatingActionButton = {
             FloatingActionButton(onClick = { onOpenPartnerEdit(null) }) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.partner_add))

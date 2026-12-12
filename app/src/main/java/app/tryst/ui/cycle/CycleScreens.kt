@@ -68,6 +68,7 @@ import app.tryst.data.db.entity.CyclePeriodEntity
 import app.tryst.data.db.entity.CycleSymptomEntity
 import app.tryst.data.db.entity.SymptomStrength
 import app.tryst.data.repository.CycleOwner
+import app.tryst.ui.common.LockAction
 import app.tryst.ui.common.TooltipIconButton
 import app.tryst.ui.common.adaptiveContentWidth
 import app.tryst.ui.settings.CatalogManageScreen
@@ -152,7 +153,7 @@ fun CycleScreen(onOpenPerson: (CycleOwner) -> Unit, viewModel: CycleViewModel = 
     val people = tab.people
     var pickFor by remember { mutableStateOf<CycleOwner?>(null) }
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.cycle_title)) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.cycle_title)) }, actions = { LockAction() }) }) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).adaptiveContentWidth(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),

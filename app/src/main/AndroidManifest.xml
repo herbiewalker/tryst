@@ -32,7 +32,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- The launcher's "Lock Tryst" shortcut target: locks and finishes, no UI. Not exported. -->
+        <activity
+            android:name=".LockShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
 
         <!-- For in-app camera capture: hands a private cache file to the camera app via a
              content:// URI (granted per-use). No shared storage / MediaStore involvement. -->
