@@ -8,11 +8,11 @@ signing key. This document is the checklist for cutting a release and getting it
 -VersionCode N` from the repo root (first used for v0.6.0). It writes the version bump, checks
 `CHANGELOG.md` / the fastlane changelog / `ReleaseNotes.kt` agree, runs the release build + every
 constraint guard, archives the R8 mapping under `archive/vX.Y.Z/`, then commits, tags last,
-pushes, and publishes a notes-only GitHub Release from the changelog section. The steps below are what it automates — read them to understand *why*, or to do a step by
+pushes, and updates that version line's notes-only GitHub Release from the changelog. The steps below are what it automates — read them to understand *why*, or to do a step by
 hand if the script can't (e.g. a first-time fdroiddata submission).
 
 **If the GitHub Release step fails** (`gh` missing or signed out), the release itself is already done: the tag is
-pushed. The script prints the `gh release create` command to run by hand.
+pushed. The script prints what to run by hand.
 
 **Not covered by the script:** its gates are `assembleRelease checkNoNetworkRelease ktlintCheck detekt
 testDebugUnitTest`. Android Lint (`lintDebug`) and the instrumented tests (`connectedDebugAndroidTest`) are not
@@ -65,11 +65,16 @@ instrumented tests uninstall the app, so restore the test dataset afterwards.
    (Pushing to `main` needs the user's explicit per-request authorization.)
 6. **Archive the R8 mapping** for the release from `app/build/outputs/mapping/release/mapping.txt` (kept
    per-release for deobfuscating any locally-reported stack trace; never shipped).
-7. **Publish a GitHub Release on the tag**, with that version's `CHANGELOG.md` section as the notes and
-   **no files attached**. An APK from us would carry a different signature from F-Droid's, so switching between
-   the two would mean uninstalling, which deletes the data. F-Droid reads tags only, so this changes nothing there.
+7. **Update the line's GitHub Release.** There is one per version line (`Tryst 0.7`, `Tryst 0.8`), holding the
+   `CHANGELOG.md` sections of every version in that line, with **no files attached**. An APK from us would carry a
+   different signature from F-Droid's, so switching between the two would mean uninstalling, which deletes the data.
+   F-Droid reads tags only, so this changes nothing there. For the first version of a line, create it; after that,
+   move it to the new tag:
    ```powershell
-   gh release create vX.Y.Z --verify-tag --title "Tryst X.Y.Z" --notes-file notes.md
+   gh release create vX.Y.0 --verify-tag --title "Tryst X.Y" --notes-file notes.md
+   ```
+   ```powershell
+   gh release edit vX.Y.Z --tag vX.Y.NEW --verify-tag --title "Tryst X.Y" --notes-file notes.md
    ```
 
 ## Getting it into F-Droid (first submission)

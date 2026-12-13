@@ -119,7 +119,7 @@ Tryst is distributed through **F-Droid**, which builds and signs it from this so
 
 **[Get Tryst on F-Droid](https://f-droid.org/packages/app.tryst/)** (Android 12 or newer).
 
-[GitHub releases](https://github.com/herbiewalker/tryst/releases) carry the notes for each version (from 0.7.9 on).
+[GitHub releases](https://github.com/herbiewalker/tryst/releases) carry the notes, one per version line (0.7, 0.8 and so on).
 There is no APK attached to them and no signing key in this repo. To run your own build,
 see [Building](#building) below. F-Droid builds each tagged release, so a new version can take a
 little while to appear there after it is tagged here.

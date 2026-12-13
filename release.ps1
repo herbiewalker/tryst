@@ -26,27 +26,28 @@ $Tag = "v$Version"
 function Fail($msg) { Write-Host "ERROR: $msg" -ForegroundColor Red; exit 1 }
 function Step($msg) { Write-Host "`n== $msg ==" -ForegroundColor Cyan }
 
-# The CHANGELOG section for one version, as GitHub Release notes. GitHub shows every newline in a release
-# body as a line break, so hard-wrapped bullets and paragraphs are joined back into one line each.
-function Get-ReleaseNotes([string]$Version) {
+# Release notes for a whole version line (e.g. '0.7'): every released CHANGELOG section in it, newest first.
+# GitHub shows every newline in a release body as a line break, so hard-wrapped bullets and paragraphs are
+# joined back into one line each.
+function Get-ReleaseNotes([string]$Line) {
     $out = New-Object System.Collections.Generic.List[string]
-    $inSection = $false
-    foreach ($line in (Get-Content CHANGELOG.md -Encoding UTF8)) {
-        if ($line -match '^## ') {
-            if ($inSection) { break }
-            $inSection = $line -match "^## \[$([regex]::Escape($Version))\]"
+    $inLine = $false
+    foreach ($text in (Get-Content CHANGELOG.md -Encoding UTF8)) {
+        if ($text -match '^## ') {
+            $inLine = $text -match "^## \[($([regex]::Escape($Line))\.\d+)\]\D*(\d{4}-\d{2}-\d{2})?"
+            if ($inLine) { $out.Add(''); $out.Add("## $($Matches[1]) ($($Matches[2]))"); $out.Add('') }
             continue
         }
-        if (-not $inSection) { continue }
-        $startsBlock = $line -match '^\s*($|#|[-*] |\d+\. |\||```)'
+        if (-not $inLine) { continue }
+        $startsBlock = $text -match '^\s*($|#|[-*] |\d+\. |\||```)'
         $last = if ($out.Count) { $out[$out.Count - 1] } else { '' }
         if (-not $startsBlock -and $last -and $last -notmatch '^\s*#') {
-            $out[$out.Count - 1] = "$last $($line.Trim())"
+            $out[$out.Count - 1] = "$last $($text.Trim())"
         } else {
-            $out.Add($line.TrimEnd())
+            $out.Add($text.TrimEnd())
         }
     }
-    ($out -join "`n").Trim()
+    (($out -join "`n") -replace "`n{3,}", "`n`n").Trim()
 }
 
 Step 'Preflight'
@@ -89,8 +90,8 @@ if (-not $firstEntry.Success -or $firstEntry.Groups[1].Value -ne $Version -or [i
     Fail "ReleaseNotes.kt's first (newest) entry doesn't match $Version / versionCode $VersionCode"
 }
 Write-Host 'CHANGELOG.md, fastlane changelog, and ReleaseNotes.kt all agree.'
-$releaseNotes = Get-ReleaseNotes $Version
-if (-not $releaseNotes) { Fail "CHANGELOG.md's [$Version] section is empty" }
+$Line = $Version -replace '\.\d+$', ''
+$releaseNotes = Get-ReleaseNotes $Line
 
 if (-not $SkipBuild) {
     Step 'Build + gates (release config)'
@@ -135,21 +136,34 @@ $ErrorActionPreference = 'Continue'
 git push origin $Branch $Tag
 if ($LASTEXITCODE) { Fail 'push failed' }
 
-# Notes only, never an APK: F-Droid builds and signs from the tag (D-32). The tag is already pushed, so a
-# failure here doesn't undo the release; it prints the command to retry.
-Step 'GitHub Release (notes only)'
-$notesFile = Join-Path $env:TEMP "tryst-$Tag-notes.md"
+# One GitHub Release per version line (D-79), moved to the newest tag each time so its notes cover the whole
+# line. Notes only, never an APK: F-Droid builds and signs from the tag (D-32). The tag is already pushed, so
+# a failure here doesn't undo the release; it prints what to run by hand.
+Step "GitHub Release for $Line (notes only)"
+$notesFile = Join-Path $env:TEMP "tryst-$Line-notes.md"
 [System.IO.File]::WriteAllText($notesFile, $releaseNotes, (New-Object System.Text.UTF8Encoding($false)))
 $published = $false
+$existing = $null
 if (Get-Command gh -ErrorAction SilentlyContinue) {
-    gh release create $Tag --verify-tag --title "Tryst $Version" --notes-file $notesFile
-    $published = $LASTEXITCODE -eq 0
+    $json = gh release list --limit 100 --json tagName
+    if ($LASTEXITCODE -eq 0) {
+        $existing = ($json | ConvertFrom-Json) |
+            Where-Object { $_.tagName -match "^v$([regex]::Escape($Line))\.\d+$" } |
+            Select-Object -First 1 -ExpandProperty tagName
+        if ($existing) {
+            gh release edit $existing --tag $Tag --verify-tag --title "Tryst $Line" --notes-file $notesFile
+        } else {
+            gh release create $Tag --verify-tag --title "Tryst $Line" --notes-file $notesFile
+        }
+        $published = $LASTEXITCODE -eq 0
+    }
 }
 if ($published) {
     Remove-Item $notesFile
 } else {
-    Write-Host 'GitHub Release NOT created. Retry with:' -ForegroundColor Yellow
-    Write-Host "gh release create $Tag --verify-tag --title `"Tryst $Version`" --notes-file `"$notesFile`""
+    Write-Host "GitHub Release NOT updated. Notes are in $notesFile. If $Line already has a Release, use" -ForegroundColor Yellow
+    Write-Host "'gh release edit <its tag> --tag $Tag', otherwise 'gh release create $Tag', each with"
+    Write-Host "--verify-tag --title `"Tryst $Line`" --notes-file `"$notesFile`""
 }
 
 Write-Host "`nDONE: $Tag at $(git rev-parse --short HEAD)." -ForegroundColor Green
