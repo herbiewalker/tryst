@@ -139,7 +139,9 @@ with deeply personal data. Inspired by the iOS app *Nice*.
   button in its top bar, and a static launcher shortcut "Lock Tryst" locks without opening the app. The shortcut
   target has no screen and is not exported.
 - **FR-39** **Locking never cuts off a write** (0.7.9, RV-R2). A lock keeps the database open for up to 5 seconds so a save,
-  delete, backup or restore in flight can finish; a backup or restore also defers the background auto-lock.
+  delete, backup or restore in flight can finish; a backup or restore also defers the background auto-lock. A CSV
+  import counts as long-running and runs in one transaction; deletes still inside their undo window are committed
+  before the database closes.
 - **FR-40** **Nothing unlocked outlives the lock** (0.7.9, RV-R3). Every ViewModel created while unlocked, and what
   it holds (decrypted thumbnails included), is cleared when the session closes; a configuration change keeps them.
 

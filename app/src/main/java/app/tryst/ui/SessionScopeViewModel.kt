@@ -14,10 +14,10 @@
 package app.tryst.ui
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.ViewModel
@@ -68,7 +68,7 @@ private class SessionStoreOwner(
 /** Gives every ViewModel created by [content], navigation destinations included, the lifetime of this session. */
 @Composable
 fun SessionScope(holder: SessionScopeViewModel = hiltViewModel(), content: @Composable () -> Unit) {
-    val activity = LocalContext.current as ComponentActivity
+    val activity = LocalActivity.current as ComponentActivity
     val owner = remember(holder, activity) { SessionStoreOwner(holder.store, activity) }
     CompositionLocalProvider(LocalViewModelStoreOwner provides owner, content = content)
 }

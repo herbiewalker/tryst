@@ -39,6 +39,8 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
   screen at once but lets that work finish first (up to 5 seconds), so nothing is left half-written. A backup or
   restore also holds off the background auto-lock until it ends. The photo key is now kept once per session and
   cleared on lock (RV-S10).
+  A CSV import is now all or nothing, and photos deleted just before a lock stay deleted instead of coming back
+  because the undo window had not run out.
 - **Locking drops every screen's state** (RV-R3). Screens opened while unlocked, and the decrypted photo
   thumbnails they held, stayed in memory after a lock. Each unlocked session now has its own store that is emptied
   when it closes. Rotating still keeps what you were typing.

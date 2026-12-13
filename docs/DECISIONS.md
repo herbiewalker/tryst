@@ -915,6 +915,8 @@
   Slice D (RV-R3, confirmed by probe: two GalleryViewModels survived two lock cycles): `SessionScope` gives the
   unlocked UI its own `ViewModelStore`, held in an activity-scoped ViewModel so rotation keeps it, and cleared on
   `SessionManager.closedSessions` (after the database is shut, so a save the lock waits for is not cancelled).
+  Follow-up: a lock commits photo deletes still in their undo window (`addBeforeLock`), since a delete the user saw
+  happen must not reappear; CSV import is one transaction, gated as long-running.
   unless asked.
 
 > **Standing follow-ups (not blockers, tracked here as pointers):**

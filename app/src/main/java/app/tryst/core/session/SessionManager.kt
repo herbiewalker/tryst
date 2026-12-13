@@ -76,6 +76,7 @@ class SessionManager @Inject constructor(
     private var longRunning = 0
     private var lockPending = false
     private var autoLockDeferred = false
+    private val beforeLock = LinkedHashSet<suspend () -> Unit>()
 
     /** When to lock after a trip to the background. Elapsed realtime, so time asleep counts. */
     private val autoLock = AutoLockPolicy { SystemClock.elapsedRealtime() }
@@ -152,6 +153,7 @@ class SessionManager @Inject constructor(
     @Synchronized
     fun deleteAllData() {
         lockPending = false
+        beforeLock.clear()
         mediaKeyCache?.fill(0)
         mediaKeyCache = null
         db?.close()
@@ -213,6 +215,7 @@ class SessionManager @Inject constructor(
      */
     @Synchronized
     fun lock() {
+        runBeforeLockTasks()
         if (inFlight == 0) {
             clearSecrets()
             return
@@ -224,6 +227,33 @@ class SessionManager @Inject constructor(
             delay(LOCK_GRACE_MS)
             forceClear() // took too long: cut it off rather than leave the keys in memory
         }
+    }
+
+    /**
+     * Register work that must happen before the database closes, such as deletes still inside their undo window. A
+     * lock runs it as work in flight (so within the same [LOCK_GRACE_MS]) and then forgets it. Returns a function
+     * that withdraws it.
+     */
+    @Synchronized
+    fun addBeforeLock(task: suspend () -> Unit): () -> Unit {
+        beforeLock += task
+        return { synchronized(this) { beforeLock -= task } }
+    }
+
+    private fun runBeforeLockTasks() {
+        if (db == null || lockPending) return
+        beforeLock.forEach { task ->
+            inFlight++
+            // A failure leaves the data as it was; it must never stop the lock.
+            lockScope.launch {
+                try {
+                    runCatching { task() }
+                } finally {
+                    exit(longRunning = false)
+                }
+            }
+        }
+        beforeLock.clear()
     }
 
     /** Close the database and zero every key. Callers hold the monitor. */

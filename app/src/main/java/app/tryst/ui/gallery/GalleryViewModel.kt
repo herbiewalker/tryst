@@ -136,6 +136,11 @@ class GalleryViewModel @Inject constructor(
     val notices: SharedFlow<Int> = noticeFlow.asSharedFlow()
     private var commitJob: Job? = null
 
+    // Everything marked for deletion and not yet removed. A lock commits these first: a delete the user saw happen
+    // must not come back, and Undo is out of reach once the lock screen is up.
+    private val uncommitted = MutableStateFlow<List<GalleryPhoto>>(emptyList())
+    private var removeLockHook: (() -> Unit)? = null
+
     /** How many photos are waiting out the undo window (0 = nothing to undo). */
     val pendingDeleteCount: StateFlow<Int> = pendingDeletes.map { it.size }
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
@@ -528,6 +533,7 @@ class GalleryViewModel @Inject constructor(
     fun undoDelete() {
         commitJob?.cancel()
         commitJob = null
+        forget(pendingDeletes.value)
         pendingDeletes.value = emptyList()
     }
 
@@ -537,6 +543,8 @@ class GalleryViewModel @Inject constructor(
         val earlier = pendingDeletes.value
         commitJob?.cancel()
         pendingDeletes.value = photos
+        uncommitted.update { it + photos }
+        if (removeLockHook == null) removeLockHook = session.addBeforeLock { removeFromStore(uncommitted.value) }
         commitJob = viewModelScope.launch {
             if (earlier.isNotEmpty()) deletePhotos(earlier)
             delay(UNDO_WINDOW_MS)
@@ -550,21 +558,34 @@ class GalleryViewModel @Inject constructor(
         // Leaving the screen inside the window still deletes: viewModelScope is gone, so finish on a short-lived scope.
         val pending = pendingDeletes.value
         if (pending.isNotEmpty()) {
-            // If a lock got there first the session is gone; the photos stay, which is the safe side.
+            // After a lock this finds the session gone, and the lock hook has already done the delete.
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { runCatching { deletePhotos(pending) } }
+        }
+    }
+
+    private suspend fun removeFromStore(photos: List<GalleryPhoto>) {
+        val encounterMedia = photos.mapNotNull { it.media }
+        val portraitBlobIds = photos.filter { it.source is GalleryPhoto.Source.Person }.map { it.blobId }
+        encounterRepository.deleteMedia(encounterMedia)
+        portraitBlobIds.forEach { personPhotoRepository.deleteByBlobId(it) }
+    }
+
+    private fun forget(photos: List<GalleryPhoto>) {
+        uncommitted.update { it - photos.toSet() }
+        if (uncommitted.value.isEmpty()) {
+            removeLockHook?.invoke()
+            removeLockHook = null
         }
     }
 
     private suspend fun deletePhotos(photos: List<GalleryPhoto>) {
         try {
             session.withSession {
-                val encounterMedia = photos.mapNotNull { it.media }
-                val portraitBlobIds = photos.filter { it.source is GalleryPhoto.Source.Person }.map { it.blobId }
-                encounterRepository.deleteMedia(encounterMedia)
-                portraitBlobIds.forEach { personPhotoRepository.deleteByBlobId(it) }
+                removeFromStore(photos)
             }
+            forget(photos)
         } catch (_: SessionLockedException) {
-            // Locked in the meantime: the photos stay.
+            // Locked in the meantime: the lock hook deletes them.
         }
     }
 

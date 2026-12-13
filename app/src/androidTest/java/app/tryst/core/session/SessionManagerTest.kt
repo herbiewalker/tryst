@@ -23,7 +23,10 @@ import app.tryst.core.security.WrongPinException
 import app.tryst.data.db.TrystDatabase
 import app.tryst.data.db.TrystDatabaseFactory
 import app.tryst.data.db.entity.PartnerEntity
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -96,6 +99,24 @@ class SessionManagerTest {
         assertThrows(IllegalStateException::class.java) { manager.database() } // closed once the save ended
         assertEquals(closedBefore + 1, manager.closedSessions.value)
         assertEquals(true, key.all { it == 0.toByte() }) // and the key is zeroed
+    }
+
+    /** Work registered for "before lock" runs with the database still open; withdrawn work does not run. */
+    @Test
+    fun lockRunsRegisteredWorkBeforeClosing(): Unit = runBlocking {
+        val manager = newManager()
+        manager.setupPin(pin)
+        val ran = CompletableDeferred<Boolean>()
+        var withdrawnRan = false
+        manager.addBeforeLock { ran.complete(runCatching { manager.database().partnerDao().getById("none") }.isSuccess) }
+        manager.addBeforeLock { withdrawnRan = true }.invoke()
+
+        manager.lock()
+        assertEquals(LockState.Locked, manager.state.value)
+        assertEquals(true, withTimeout(SessionManager.LOCK_GRACE_MS) { ran.await() })
+        withTimeout(SessionManager.LOCK_GRACE_MS) { manager.closedSessions.first { it > 0 } }
+        assertThrows(IllegalStateException::class.java) { manager.database() }
+        assertEquals(false, withdrawnRan)
     }
 
     /** RV-S10: the media key is derived once per session, and zeroed on lock. */

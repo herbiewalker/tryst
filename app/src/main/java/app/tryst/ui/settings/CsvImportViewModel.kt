@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
 import app.tryst.R
 import app.tryst.core.session.SessionManager
 import app.tryst.data.backup.Csv
@@ -114,7 +115,8 @@ class CsvImportViewModel @Inject constructor(
         viewModelScope.launch {
             busy = true
             try {
-                val (imported, skipped) = doImport()
+                // One transaction, so a lock that cuts it off leaves nothing half-imported; long-running, so no auto-lock.
+                val (imported, skipped) = session.withSession(longRunning = true) { session.database().withTransaction { doImport() } }
                 status = if (skipped > 0) {
                     context.getString(R.string.csv_import_done_skipped, imported, skipped)
                 } else {
