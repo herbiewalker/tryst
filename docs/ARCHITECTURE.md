@@ -58,7 +58,7 @@ ui/
   about/       AboutScreen + OssLicenses (the hand-kept third-party license list)
   brand/       BrandMark
   theme/       Color, Theme, Type, Shape (brand purple/green; sleek-dark default)
-MainActivity   FragmentActivity; FLAG_SECURE; renders by LockState (Setup / Lock / Unlocked → TrystApp)
+MainActivity   FragmentActivity; FLAG_SECURE; renders by LockState (Setup / Lock / Unlocked → SessionScope { TrystApp })
 ```
 
 ## Security touchpoints (cross-cutting — see [SECURITY_DESIGN.md](SECURITY_DESIGN.md))
@@ -72,7 +72,11 @@ MainActivity   FragmentActivity; FLAG_SECURE; renders by LockState (Setup / Lock
 - **Auto-lock delay** is user-configurable (`GeneralPreferences`, default immediate): `SessionManager`
   asks the pure `AutoLockPolicy` on return whether the time away was too long; its delayed `lock()` is only a backstop.
 - A single audited crypto layer (`core/crypto`, Tink); feature code never rolls its own crypto.
-- `MainActivity` is the only `Activity` and sets `FLAG_SECURE`.
+- `MainActivity` is the only `Activity` with a window and sets `FLAG_SECURE`; `LockShortcutActivity` (the launcher's
+  "Lock Tryst") has no UI, is not exported, and only locks.
+- **Session scope (0.7.9):** work needing the open database runs inside `SessionManager.withSession`, which a lock
+  waits for (up to 5 s). The unlocked UI's ViewModels live in `SessionScope`'s own store, cleared once the session has
+  closed (`closedSessions`), so nothing unlocked outlives the lock.
 
 ## Navigation
 Compose Navigation (adaptive: bottom bar on compact, nav rail on medium/expanded). Top destinations:
