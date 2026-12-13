@@ -26,6 +26,29 @@ $Tag = "v$Version"
 function Fail($msg) { Write-Host "ERROR: $msg" -ForegroundColor Red; exit 1 }
 function Step($msg) { Write-Host "`n== $msg ==" -ForegroundColor Cyan }
 
+# The CHANGELOG section for one version, as GitHub Release notes. GitHub shows every newline in a release
+# body as a line break, so hard-wrapped bullets and paragraphs are joined back into one line each.
+function Get-ReleaseNotes([string]$Version) {
+    $out = New-Object System.Collections.Generic.List[string]
+    $inSection = $false
+    foreach ($line in (Get-Content CHANGELOG.md -Encoding UTF8)) {
+        if ($line -match '^## ') {
+            if ($inSection) { break }
+            $inSection = $line -match "^## \[$([regex]::Escape($Version))\]"
+            continue
+        }
+        if (-not $inSection) { continue }
+        $startsBlock = $line -match '^\s*($|#|[-*] |\d+\. |\||```)'
+        $last = if ($out.Count) { $out[$out.Count - 1] } else { '' }
+        if (-not $startsBlock -and $last -and $last -notmatch '^\s*#') {
+            $out[$out.Count - 1] = "$last $($line.Trim())"
+        } else {
+            $out.Add($line.TrimEnd())
+        }
+    }
+    ($out -join "`n").Trim()
+}
+
 Step 'Preflight'
 $Branch = git rev-parse --abbrev-ref HEAD
 if ($Branch -ne 'main') { Fail "on '$Branch', not main" }
@@ -66,6 +89,8 @@ if (-not $firstEntry.Success -or $firstEntry.Groups[1].Value -ne $Version -or [i
     Fail "ReleaseNotes.kt's first (newest) entry doesn't match $Version / versionCode $VersionCode"
 }
 Write-Host 'CHANGELOG.md, fastlane changelog, and ReleaseNotes.kt all agree.'
+$releaseNotes = Get-ReleaseNotes $Version
+if (-not $releaseNotes) { Fail "CHANGELOG.md's [$Version] section is empty" }
 
 if (-not $SkipBuild) {
     Step 'Build + gates (release config)'
@@ -88,6 +113,7 @@ if (Test-Path $mappingSrc) {
 }
 
 if ($DryRun) {
+    Write-Host "`nGitHub Release notes would be:`n$releaseNotes"
     Write-Host "`n-DryRun set: stopping before commit/tag/push." -ForegroundColor Yellow
     exit 0
 }
@@ -103,8 +129,28 @@ Step 'Verify tag == HEAD'
 if ((git rev-list -n1 $Tag) -ne (git rev-parse HEAD)) { Fail 'tag != HEAD' }
 
 Step 'Push'
+# git and gh write progress and warnings to stderr, which PowerShell 5.1 can turn into a terminating error
+# even on success. From here on, judge them by exit code only.
+$ErrorActionPreference = 'Continue'
 git push origin $Branch $Tag
 if ($LASTEXITCODE) { Fail 'push failed' }
+
+# Notes only, never an APK: F-Droid builds and signs from the tag (D-32). The tag is already pushed, so a
+# failure here doesn't undo the release; it prints the command to retry.
+Step 'GitHub Release (notes only)'
+$notesFile = Join-Path $env:TEMP "tryst-$Tag-notes.md"
+[System.IO.File]::WriteAllText($notesFile, $releaseNotes, (New-Object System.Text.UTF8Encoding($false)))
+$published = $false
+if (Get-Command gh -ErrorAction SilentlyContinue) {
+    gh release create $Tag --verify-tag --title "Tryst $Version" --notes-file $notesFile
+    $published = $LASTEXITCODE -eq 0
+}
+if ($published) {
+    Remove-Item $notesFile
+} else {
+    Write-Host 'GitHub Release NOT created. Retry with:' -ForegroundColor Yellow
+    Write-Host "gh release create $Tag --verify-tag --title `"Tryst $Version`" --notes-file `"$notesFile`""
+}
 
 Write-Host "`nDONE: $Tag at $(git rev-parse --short HEAD)." -ForegroundColor Green
 Write-Host 'F-Droid: checkupdates-bot should open a fdroiddata recipe MR within ~1 day (UpdateCheckMode: Tags).'

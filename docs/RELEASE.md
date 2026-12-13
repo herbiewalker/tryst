@@ -7,14 +7,12 @@ signing key. This document is the checklist for cutting a release and getting it
 **The release is a script**, not the manual steps below — run `.\release.ps1 -Version X.Y.Z
 -VersionCode N` from the repo root (first used for v0.6.0). It writes the version bump, checks
 `CHANGELOG.md` / the fastlane changelog / `ReleaseNotes.kt` agree, runs the release build + every
-constraint guard, archives the R8 mapping under `archive/vX.Y.Z/`, then commits, tags last, and
-pushes. The steps below are what it automates — read them to understand *why*, or to do a step by
+constraint guard, archives the R8 mapping under `archive/vX.Y.Z/`, then commits, tags last,
+pushes, and publishes a notes-only GitHub Release from the changelog section. The steps below are what it automates — read them to understand *why*, or to do a step by
 hand if the script can't (e.g. a first-time fdroiddata submission).
 
-**Known quirk:** the script can end with exit code 1 at the push step even though the push worked. GitHub prints a
-large-file warning on stderr (the archived R8 mappings are big), and Windows PowerShell treats any stderr from a native
-command as an error. Check with `git ls-remote origin refs/heads/main "refs/tags/vX.Y.Z^{}"`: both should show the
-release commit.
+**If the GitHub Release step fails** (`gh` missing or signed out), the release itself is already done: the tag is
+pushed. The script prints the `gh release create` command to run by hand.
 
 **Not covered by the script:** its gates are `assembleRelease checkNoNetworkRelease ktlintCheck detekt
 testDebugUnitTest`. Android Lint (`lintDebug`) and the instrumented tests (`connectedDebugAndroidTest`) are not
@@ -67,6 +65,12 @@ instrumented tests uninstall the app, so restore the test dataset afterwards.
    (Pushing to `main` needs the user's explicit per-request authorization.)
 6. **Archive the R8 mapping** for the release from `app/build/outputs/mapping/release/mapping.txt` (kept
    per-release for deobfuscating any locally-reported stack trace; never shipped).
+7. **Publish a GitHub Release on the tag**, with that version's `CHANGELOG.md` section as the notes and
+   **no files attached**. An APK from us would carry a different signature from F-Droid's, so switching between
+   the two would mean uninstalling, which deletes the data. F-Droid reads tags only, so this changes nothing there.
+   ```powershell
+   gh release create vX.Y.Z --verify-tag --title "Tryst X.Y.Z" --notes-file notes.md
+   ```
 
 ## Getting it into F-Droid (first submission)
 
