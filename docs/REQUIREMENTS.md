@@ -140,6 +140,8 @@ with deeply personal data. Inspired by the iOS app *Nice*.
   target has no screen and is not exported.
 - **FR-39** **Locking never cuts off a write** (0.7.9, RV-R2). A lock keeps the database open for up to 5 seconds so a save,
   delete, backup or restore in flight can finish; a backup or restore also defers the background auto-lock.
+- **FR-40** **Nothing unlocked outlives the lock** (0.7.9, RV-R3). Every ViewModel created while unlocked, and what
+  it holds (decrypted thumbnails included), is cleared when the session closes; a configuration change keeps them.
 
 ## 5. Non-functional requirements
 

@@ -23,6 +23,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -36,6 +38,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -155,6 +158,40 @@ class AppSmokeTest {
         awaitText(str(R.string.setup_confirm_title))
         enterPin(pin)
         awaitText(str(R.string.history_empty))
+    }
+
+    /** Stands in for any screen's ViewModel: records that it was cleared. */
+    class ProbeViewModel : ViewModel() {
+        var cleared = false
+
+        override fun onCleared() {
+            cleared = true
+        }
+    }
+
+    /** RV-R3: rotating keeps the session's ViewModels; locking clears them. */
+    @Test
+    fun sessionViewModelsSurviveRecreationAndDieOnLock() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            setUpAndUnlock()
+            fun probe(): ProbeViewModel {
+                lateinit var found: ProbeViewModel
+                scenario.onActivity { activity ->
+                    val holder = ViewModelProvider(activity)[SessionScopeViewModel::class.java]
+                    found = ViewModelProvider(holder.store, ViewModelProvider.NewInstanceFactory())[ProbeViewModel::class.java]
+                }
+                return found
+            }
+
+            val first = probe()
+            scenario.recreate()
+            awaitText(str(R.string.history_empty))
+            assertSame(first, probe())
+            assertEquals(false, first.cleared)
+
+            compose.runOnIdle { session.lock() }
+            compose.waitUntil(10_000) { first.cleared }
+        }
     }
 
     /** RV-I3: the lock button in a tab's top bar locks at once. */

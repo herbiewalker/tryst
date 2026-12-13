@@ -32,6 +32,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import app.tryst.core.prefs.GeneralPreferences
 import app.tryst.core.prefs.ThemePreferences
 import app.tryst.core.session.LockState
+import app.tryst.ui.SessionScope
 import app.tryst.ui.TrystApp
 import app.tryst.ui.common.LocalHapticsEnabled
 import app.tryst.ui.common.PrivateKeyboard
@@ -90,7 +91,7 @@ class MainActivity : FragmentActivity() {
                                     }
                                 }
                                 LockState.Locked -> LockScreen(viewModel)
-                                LockState.Unlocked -> TrystApp()
+                                LockState.Unlocked -> SessionScope { TrystApp() }
                             }
                         }
                     }

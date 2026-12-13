@@ -83,15 +83,18 @@ class SessionManagerTest {
         val manager = newManager()
         manager.setupPin(pin)
         val key = manager.mediaKey()
+        val closedBefore = manager.closedSessions.value
 
         manager.withSession {
             manager.lock()
+            assertEquals(closedBefore, manager.closedSessions.value) // screens are not torn down mid-save (RV-R3)
             assertEquals(LockState.Locked, manager.state.value) // the screen goes at once
             manager.database().partnerDao().getById("none") // ...but the database is still open for the save
             assertThrows(SessionLockedException::class.java) { runBlocking { manager.withSession { } } } // no new work starts
         }
 
         assertThrows(IllegalStateException::class.java) { manager.database() } // closed once the save ended
+        assertEquals(closedBefore + 1, manager.closedSessions.value)
         assertEquals(true, key.all { it == 0.toByte() }) // and the key is zeroed
     }
 

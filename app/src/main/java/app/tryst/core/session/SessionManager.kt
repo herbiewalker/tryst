@@ -60,6 +60,11 @@ class SessionManager @Inject constructor(
     private val _state = MutableStateFlow(initialState())
     val state: StateFlow<LockState> = _state.asStateFlow()
 
+    private val _closedSessions = MutableStateFlow(0)
+
+    /** Counts sessions that have fully closed (database shut, keys zeroed). Session-scoped UI state clears on it. */
+    val closedSessions: StateFlow<Int> = _closedSessions.asStateFlow()
+
     @Volatile private var dek: ByteArray? = null
 
     @Volatile private var db: TrystDatabase? = null
@@ -159,6 +164,7 @@ class SessionManager @Inject constructor(
         File(context.filesDir, "media").deleteRecursively()
         clearCaptureCache()
         _state.value = LockState.NeedsSetup
+        _closedSessions.value++
     }
 
     /** Unlock using a BiometricPrompt-authenticated decrypt cipher. */
@@ -224,6 +230,7 @@ class SessionManager @Inject constructor(
     private fun clearSecrets() {
         lockPending = false
         autoLockDeferred = false
+        val wasOpen = db != null
         db?.close()
         db = null
         dek?.fill(0)
@@ -231,6 +238,7 @@ class SessionManager @Inject constructor(
         mediaKeyCache?.fill(0)
         mediaKeyCache = null
         _state.value = if (vault.isInitialized()) LockState.Locked else LockState.NeedsSetup
+        if (wasOpen) _closedSessions.value++
     }
 
     @Synchronized
