@@ -109,6 +109,7 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                 stringResource(R.string.about_app_summary),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            Text(stringResource(R.string.settings_about_app_blurb), style = MaterialTheme.typography.bodyMedium)
 
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
 

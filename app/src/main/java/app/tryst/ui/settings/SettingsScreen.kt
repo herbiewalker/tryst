@@ -243,13 +243,6 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Top-of-Settings privacy preamble — sits above every section since it describes the whole app.
-            Text(
-                stringResource(R.string.settings_about_app_blurb),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
             // ─── You ──────────────────────────────────────────────────────────────
             Text(stringResource(R.string.settings_you), style = MaterialTheme.typography.titleMedium)
             SettingsRow(
