@@ -24,6 +24,7 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
   erase everything; PIN setup and Security say so too. Reset preferences now says it turns cycle tracking off. Cycle
   estimates warn against using them to prevent or plan a pregnancy. About states there's no warranty and where the
   source is, and notes that original photos stay where they were.
+- The welcome screen no longer says fingerprint unlock can save data behind a forgotten PIN, and mentions the wipe.
 
 ### Security
 - **Auto-lock after a picker or camera** (RV-S2). Leaving Tryst from a photo, camera or file picker could leave it
