@@ -83,6 +83,7 @@ import app.tryst.ui.settings.CatalogManageRoute
 import app.tryst.ui.settings.CsvImportScreen
 import app.tryst.ui.settings.GeneralSettingsViewModel
 import app.tryst.ui.settings.ResetDataScreen
+import app.tryst.ui.settings.SecuritySettingsScreen
 import app.tryst.ui.settings.SettingsScreen
 import app.tryst.ui.whatsnew.ReleaseNote
 import app.tryst.ui.whatsnew.ReleaseNotes
@@ -104,6 +105,7 @@ private object Routes {
     fun cyclePeriod(id: String) = "cycle/period/$id"
     const val CYCLE_SYMPTOMS = "cycle/symptoms"
     const val SETTINGS = "settings"
+    const val SETTINGS_SECURITY = "settings/security"
     const val ABOUT = "about"
     const val GALLERY_SETTINGS = "settings/gallery"
     const val CSV_IMPORT = "settings/csv-import"
@@ -313,7 +315,7 @@ fun TrystApp() {
                         SettingsScreen(
                             onCustomizeInsights = { navController.navigate(Routes.INSIGHTS_CUSTOMIZE) },
                             onOpenAbout = { navController.navigate(Routes.ABOUT) },
-                            onChangePin = { navController.navigate(Routes.CHANGE_PIN) },
+                            onOpenSecurity = { navController.navigate(Routes.SETTINGS_SECURITY) },
                             onOpenReset = { navController.navigate(Routes.RESET) },
                             onOpenWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
                             onOpenProfile = { navController.navigate(Routes.PROFILE) },
@@ -321,6 +323,12 @@ fun TrystApp() {
                             onCustomizeGallery = { navController.navigate(Routes.GALLERY_SETTINGS) },
                             onOpenCsvImport = { navController.navigate(Routes.CSV_IMPORT) },
                             onManageSymptoms = { navController.navigate(Routes.CYCLE_SYMPTOMS) },
+                        )
+                    }
+                    composable(Routes.SETTINGS_SECURITY) {
+                        SecuritySettingsScreen(
+                            onBack = { navController.popBackStack() },
+                            onChangePin = { navController.navigate(Routes.CHANGE_PIN) },
                         )
                     }
                     composable(Routes.GALLERY_SETTINGS) {

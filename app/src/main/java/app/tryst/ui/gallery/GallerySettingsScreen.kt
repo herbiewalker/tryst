@@ -34,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -69,13 +68,7 @@ fun GallerySettingsScreen(
     val slideshowInterval by viewModel.slideshowIntervalSeconds.collectAsStateWithLifecycle()
     val slideshowShuffle by viewModel.slideshowShuffle.collectAsStateWithLifecycle()
     val cameraKeepCapturing by viewModel.cameraKeepCapturing.collectAsStateWithLifecycle()
-    val blur by viewModel.blurUntilRevealed.collectAsStateWithLifecycle()
-    val blurGrace by viewModel.blurGraceSeconds.collectAsStateWithLifecycle()
     val captionEntry by viewModel.captionEntryPoint.collectAsStateWithLifecycle()
-    val requireReauth by viewModel.requireReauthForPhotos.collectAsStateWithLifecycle()
-    val reauthGrace by viewModel.reauthGraceSeconds.collectAsStateWithLifecycle()
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val canReauth = remember { app.tryst.ui.lock.BiometricPromptHelper.canConfirmPresence(context) }
 
     Scaffold(
         topBar = {
@@ -143,8 +136,6 @@ fun GallerySettingsScreen(
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
 
             // --- When Photos opens -------------------------------------------------------------
-            // Groups the two "initial state" prefs users see the moment they land on the tab:
-            // whether it opens filtered to favourites, and whether it opens blurred.
             Text(stringResource(R.string.gallery_on_open_title), style = MaterialTheme.typography.titleMedium)
             SettingsSwitchRow(
                 label = stringResource(R.string.gallery_default_favorites),
@@ -156,59 +147,6 @@ fun GallerySettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            SettingsSwitchRow(
-                label = stringResource(R.string.gallery_blur_setting),
-                checked = blur,
-                onCheckedChange = viewModel::setBlurUntilRevealed,
-            )
-            Text(
-                text = stringResource(R.string.gallery_blur_setting_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            // Grace only makes sense while the blur is on — hide otherwise so it doesn't look configurable to no effect.
-            if (blur) {
-                FilterSection(stringResource(R.string.gallery_blur_grace_title)) {
-                    for (opt in BLUR_GRACE_OPTIONS) {
-                        SelectChip(stringResource(blurGraceLabel(opt)), opt == blurGrace, { viewModel.setBlurGraceSeconds(opt) })
-                    }
-                }
-                Text(
-                    text = stringResource(R.string.gallery_blur_grace_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            // --- SEC-2 tier 2: re-auth ---------------------------------------------------------
-            // Hide the toggle entirely on devices with no biometric AND no screen lock — the OS
-            // has no authenticator to gate with, so the setting would be a lie.
-            if (canReauth) {
-                SettingsSwitchRow(
-                    label = stringResource(R.string.gallery_reauth_setting),
-                    checked = requireReauth,
-                    onCheckedChange = viewModel::setRequireReauthForPhotos,
-                )
-                Text(
-                    text = stringResource(R.string.gallery_reauth_setting_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (requireReauth) {
-                    FilterSection(stringResource(R.string.gallery_reauth_grace_title)) {
-                        for (opt in BLUR_GRACE_OPTIONS) {
-                            SelectChip(stringResource(blurGraceLabel(opt)), opt == reauthGrace, { viewModel.setReauthGraceSeconds(opt) })
-                        }
-                    }
-                    Text(
-                        text = stringResource(R.string.gallery_reauth_grace_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
 
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
 
@@ -285,21 +223,8 @@ private fun SettingsSwitchRow(label: String, checked: Boolean, onCheckedChange: 
     }
 }
 
-// The set of grace choices for the blur gate. Immediate = re-blur every time you leave the tab.
-private val BLUR_GRACE_OPTIONS = listOf(0, 15, 30, 60, 300)
-
 // Slideshow speeds — capped to a small set of round numbers people actually pick.
 private val SLIDESHOW_INTERVAL_OPTIONS = listOf(3, 5, 10)
-
-@androidx.annotation.StringRes
-private fun blurGraceLabel(seconds: Int): Int = when (seconds) {
-    0 -> R.string.gallery_blur_grace_immediate
-    15 -> R.string.gallery_blur_grace_15s
-    30 -> R.string.gallery_blur_grace_30s
-    60 -> R.string.gallery_blur_grace_1m
-    300 -> R.string.gallery_blur_grace_5m
-    else -> R.string.gallery_blur_grace_immediate
-}
 
 @androidx.annotation.StringRes
 private fun slideshowIntervalLabel(seconds: Int): Int = when (seconds) {

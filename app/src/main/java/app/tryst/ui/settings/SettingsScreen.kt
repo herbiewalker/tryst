@@ -16,8 +16,6 @@ package app.tryst.ui.settings
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,21 +33,18 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -64,9 +59,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,91 +72,19 @@ import app.tryst.core.prefs.WeekStart
 import app.tryst.ui.common.LockAction
 import app.tryst.ui.common.SingleSelectChips
 import app.tryst.ui.common.adaptiveContentWidth
-import app.tryst.ui.common.rememberHaptics
 import app.tryst.ui.cycle.CyclePersonChoice
 import app.tryst.ui.cycle.CycleSettingsViewModel
-import app.tryst.ui.lock.BiometricPromptHelper
-import app.tryst.ui.lock.LockViewModel
-import app.tryst.ui.lock.findFragmentActivity
 import java.time.LocalDate
-
-// Auto-lock delay options (ms). 0 = lock immediately on background (default, strongest privacy).
-private const val AUTO_LOCK_30S = 30_000L
-private const val AUTO_LOCK_1M = 60_000L
-private const val AUTO_LOCK_5M = 300_000L
-private val AUTO_LOCK_OPTIONS = listOf(0L, AUTO_LOCK_30S, AUTO_LOCK_1M, AUTO_LOCK_5M)
 
 // Tells the keyboard this is a secret: no suggestions, no autocorrect, nothing learned.
 private val PASSWORD_KEYBOARD = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
-
-/**
- * A borderless settings row (leading icon, title, optional one-line description) — replaces the
- * old full-width bordered [androidx.compose.material3.OutlinedButton] per row, which gave every
- * navigation/action row the same heavy bordered-rectangle treatment regardless of what it did.
- * Matches the stock-Android/Signal/Gmail settings pattern: a plain tappable row, dividers between
- * sections instead of a border per row. A plain [Row] rather than M3's own `ListItem` — `ListItem`
- * carries its own ~16dp horizontal inset, which would double up against this screen's existing
- * outer padding.
- */
-@Composable
-private fun SettingsRow(
-    icon: ImageVector,
-    title: String,
-    onClick: () -> Unit,
-    description: String? = null,
-    enabled: Boolean = true,
-    tint: Color = MaterialTheme.colorScheme.onSurface,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = tint)
-        Column {
-            Text(title, color = tint, style = MaterialTheme.typography.bodyLarge)
-            if (description != null) {
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
-/** The toggle counterpart of [SettingsRow] — same row shape, a trailing [Switch] instead of an icon. */
-@Composable
-private fun SettingsToggleRow(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    description: String? = null,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (description != null) {
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Switch(checked = checked, onCheckedChange = null)
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onCustomizeInsights: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
-    onChangePin: () -> Unit = {},
+    onOpenSecurity: () -> Unit = {},
     onOpenReset: () -> Unit = {},
     onOpenWhatsNew: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
@@ -172,13 +92,7 @@ fun SettingsScreen(
     onCustomizeGallery: () -> Unit = {},
     onOpenCsvImport: () -> Unit = {},
     onManageSymptoms: () -> Unit = {},
-    viewModel: LockViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
-    val haptics = rememberHaptics()
-    val activity = remember(context) { context.findFragmentActivity() }
-    val biometricAvailable = remember { viewModel.canUseBiometrics() }
-    var biometricEnabled by remember { mutableStateOf(viewModel.isBiometricEnabled()) }
     val appearanceViewModel: AppearanceViewModel = hiltViewModel()
     val themeMode by appearanceViewModel.themeMode.collectAsStateWithLifecycle()
     val dynamicColor by appearanceViewModel.dynamicColor.collectAsStateWithLifecycle()
@@ -194,7 +108,6 @@ fun SettingsScreen(
     val hapticsEnabled by generalViewModel.hapticsEnabled.collectAsStateWithLifecycle()
     val weekStart by generalViewModel.weekStart.collectAsStateWithLifecycle()
     val defaultToCalendar by generalViewModel.defaultToCalendar.collectAsStateWithLifecycle()
-    val autoLockMs by generalViewModel.autoLockTimeoutMs.collectAsStateWithLifecycle()
     val backupViewModel: BackupViewModel = hiltViewModel()
     var showExportPw by remember { mutableStateOf(false) }
     var showImportPw by remember { mutableStateOf(false) }
@@ -218,18 +131,11 @@ fun SettingsScreen(
         pendingCheckUri = uri
     }
 
-    val biometricEnableTitle = stringResource(R.string.settings_biometric_enable)
-    val biometricEnableSubtitle = stringResource(R.string.settings_biometric_enable_subtitle)
-    val biometricErrorFmt = stringResource(R.string.settings_biometric_error)
     val themeSystemLabel = stringResource(R.string.settings_theme_system)
     val themeLightLabel = stringResource(R.string.settings_theme_light)
     val themeDarkLabel = stringResource(R.string.settings_theme_dark)
     val weekStartSundayLabel = stringResource(R.string.settings_week_start_sunday)
     val weekStartMondayLabel = stringResource(R.string.settings_week_start_monday)
-    val autoLockImmediateLabel = stringResource(R.string.settings_autolock_immediate)
-    val autoLock30sLabel = stringResource(R.string.settings_autolock_30s)
-    val autoLock1mLabel = stringResource(R.string.settings_autolock_1m)
-    val autoLock5mLabel = stringResource(R.string.settings_autolock_5m)
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }, actions = { LockAction() }) }) { padding ->
         Column(
@@ -254,84 +160,12 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            // ─── Security ─────────────────────────────────────────────────────────
-            Text(stringResource(R.string.settings_security), style = MaterialTheme.typography.titleMedium)
-
-            SettingsRow(icon = Icons.Filled.Password, title = stringResource(R.string.settings_change_pin), onClick = onChangePin)
-
-            Text(stringResource(R.string.settings_autolock), style = MaterialTheme.typography.labelLarge)
-            SingleSelectChips(
-                options = AUTO_LOCK_OPTIONS,
-                selected = autoLockMs,
-                label = {
-                    when (it) {
-                        AUTO_LOCK_30S -> autoLock30sLabel
-                        AUTO_LOCK_1M -> autoLock1mLabel
-                        AUTO_LOCK_5M -> autoLock5mLabel
-                        else -> autoLockImmediateLabel
-                    }
-                },
-                onSelect = { generalViewModel.setAutoLockTimeoutMs(it) },
-            )
-            Text(
-                stringResource(R.string.settings_autolock_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            when {
-                !biometricAvailable -> Text(
-                    stringResource(R.string.settings_biometric_unavailable),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                biometricEnabled -> SettingsRow(
-                    icon = Icons.Filled.Fingerprint,
-                    title = stringResource(R.string.settings_biometric_disable),
-                    onClick = {
-                        viewModel.disableBiometric()
-                        biometricEnabled = false
-                    },
-                )
-
-                else -> SettingsRow(
-                    icon = Icons.Filled.Fingerprint,
-                    title = stringResource(R.string.settings_biometric_enable),
-                    onClick = {
-                        val cipher = try {
-                            viewModel.biometricEncryptCipher()
-                        } catch (e: Exception) {
-                            viewModel.reportError(biometricErrorFmt.format(e.message))
-                            return@SettingsRow
-                        }
-                        BiometricPromptHelper.authenticate(
-                            activity = activity,
-                            cipher = cipher,
-                            title = biometricEnableTitle,
-                            subtitle = biometricEnableSubtitle,
-                            onSuccess = { authed -> if (viewModel.enableBiometric(authed)) biometricEnabled = true },
-                            onError = { viewModel.reportError(it) },
-                            onCancel = { },
-                        )
-                    },
-                )
-            }
-
             SettingsRow(
-                icon = Icons.Filled.Lock,
-                title = stringResource(R.string.settings_lock_now),
-                onClick = {
-                    haptics.tick()
-                    viewModel.lock()
-                },
+                icon = Icons.Filled.Security,
+                title = stringResource(R.string.settings_security),
+                description = stringResource(R.string.settings_security_desc),
+                onClick = onOpenSecurity,
             )
-
-            AnimatedVisibility(visible = viewModel.error != null) {
-                viewModel.error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-            }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
