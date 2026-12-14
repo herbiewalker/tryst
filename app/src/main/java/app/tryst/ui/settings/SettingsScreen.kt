@@ -69,89 +69,66 @@ fun SettingsScreen(
                 .adaptiveContentWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // ─── You ──────────────────────────────────────────────────────────────
-            Text(stringResource(R.string.settings_you), style = MaterialTheme.typography.titleMedium)
             SettingsRow(
                 icon = Icons.Filled.Person,
                 title = stringResource(R.string.settings_profile),
                 description = stringResource(R.string.settings_profile_desc),
                 onClick = onOpenProfile,
             )
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
             SettingsRow(
                 icon = Icons.Filled.Security,
                 title = stringResource(R.string.settings_security),
                 description = stringResource(R.string.settings_security_desc),
                 onClick = onOpenSecurity,
             )
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
             SettingsRow(
                 icon = Icons.Filled.Palette,
                 title = stringResource(R.string.settings_appearance),
                 description = stringResource(R.string.settings_appearance_desc),
                 onClick = onOpenGeneral,
             )
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
             SettingsRow(
                 icon = Icons.Filled.GridView,
                 title = stringResource(R.string.settings_layout),
                 description = stringResource(R.string.settings_layout_desc),
                 onClick = onOpenLayout,
             )
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
             SettingsRow(
                 icon = Icons.Filled.Category,
                 title = stringResource(R.string.settings_categories),
                 description = stringResource(R.string.settings_categories_row_desc),
                 onClick = onOpenCategories,
             )
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
             SettingsRow(
                 icon = Icons.Filled.CalendarMonth,
                 title = stringResource(R.string.settings_cycle),
                 description = stringResource(R.string.settings_cycle_row_desc),
                 onClick = onOpenCycle,
             )
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
             SettingsRow(
                 icon = Icons.Filled.FileUpload,
                 title = stringResource(R.string.settings_backup),
                 description = stringResource(R.string.settings_backup_row_desc),
                 onClick = onOpenBackup,
             )
+            SettingsRow(
+                icon = Icons.Filled.Info,
+                title = stringResource(R.string.settings_about),
+                description = stringResource(R.string.settings_about_row_desc),
+                onClick = onOpenAbout,
+            )
 
+            // Set apart, last and in red, so it is hard to hit by accident.
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            Text(stringResource(R.string.settings_danger_zone), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
             SettingsRow(
                 icon = Icons.Filled.DeleteForever,
                 title = stringResource(R.string.settings_delete_all),
                 description = stringResource(R.string.settings_delete_all_desc),
                 tint = MaterialTheme.colorScheme.error,
                 onClick = onOpenReset,
-            )
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-            SettingsRow(
-                icon = Icons.Filled.Info,
-                title = stringResource(R.string.settings_about),
-                description = stringResource(R.string.settings_about_row_desc),
-                onClick = onOpenAbout,
             )
         }
     }

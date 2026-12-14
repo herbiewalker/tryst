@@ -515,7 +515,6 @@
     <!-- ============================================================= -->
     <string name="settings_title">Settings</string>
     <!-- Section headers (Settings screen) -->
-    <string name="settings_you">You</string>
     <string name="settings_layout">Photos and Insights layout</string>
     <string name="settings_layout_desc">How the Photos and Insights tabs arrange what they show.</string>
     <string name="settings_insights_layout">Insights layout</string>
@@ -581,7 +580,6 @@
     <string name="settings_backup_desc">Backups are password-encrypted and include everything (photos too). Keep the password safe — there\'s no recovery if you lose it.</string>
     <string name="settings_import_csv">Import from CSV (other apps)</string>
     <string name="settings_csv_desc">Bring in encounter history from other apps/spreadsheets via CSV — you map the columns to Tryst fields.</string>
-    <string name="settings_danger_zone">Danger zone</string>
     <string name="settings_delete_all">Delete all data…</string>
     <string name="settings_delete_all_desc">Permanently erases every encounter, partner, photo, and your PIN. Opens a confirmation page — this cannot be undone.</string>
     <string name="settings_about">About</string>
