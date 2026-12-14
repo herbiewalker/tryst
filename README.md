@@ -140,7 +140,7 @@ Screenshots are black by design on-device (`FLAG_SECURE`).
 
 ## Status
 
-✅ **Shipped.** Current release **v0.7.7** (versionCode 30, schema v23). Distribution is **F-Droid**,
+✅ **Shipped.** Current release **v0.7.9** (versionCode 31, schema v23). Distribution is **F-Droid**,
 which builds and signs from this source. Tryst ships no binary and commits no signing key.
 
 - **0.7.7** adds orgasm details: a type and a finish location for each orgasm, yours and each partner's, in one

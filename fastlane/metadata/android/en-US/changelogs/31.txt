@@ -1,0 +1,9 @@
+Tighter locking, and a tidier Settings
+
+* Lock at once from any main tab or the launcher icon.
+* Wrong PINs bring growing waits before the wipe.
+* Fingerprint unlock asks for your PIN after a restart or 3 days.
+* Locks after time away in the camera or a file picker.
+* A lock waits for a save to finish.
+* Settings is a short list of pages, with photo privacy under Security.
+* Clearer warnings about PINs, backups and cycle estimates.

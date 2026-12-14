@@ -33,6 +33,17 @@ object ReleaseNotes {
     /** Newest first. The first entry is treated as the current release. */
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            versionName = "0.7.9",
+            versionCode = 31,
+            date = "2026-12-13",
+            highlights = listOf(
+                "Lock at once from any main tab or the launcher icon. Wrong PINs now bring growing waits before the wipe.",
+                "Fingerprint unlock asks for your PIN after a restart or 3 days, so the first unlock after this update needs it.",
+                "Locking is tighter after camera and file pickers, and a lock waits for a save to finish.",
+                "Settings is a short list of pages now, with photo privacy under Security and clearer explanations.",
+            ),
+        ),
+        ReleaseNote(
             versionName = "0.7.7",
             versionCode = 30,
             date = "2026-11-28",

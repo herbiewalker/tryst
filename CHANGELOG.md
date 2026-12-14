@@ -13,6 +13,10 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
 
 ## [Unreleased]
 
+## [0.7.9] — 2026-12-13 (versionCode 31)
+
+Includes the 0.7.8 lock and durability fixes, which weren't released on their own.
+
 ### Settings
 - **Settings is a short list now** (D-80). Security and privacy, Appearance and general, Photos and Insights layout,
   Categories, Cycle tracking, and Backup and restore each open their own page. Delete all data sits last, in red.

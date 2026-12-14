@@ -34,8 +34,8 @@ instrumented tests uninstall the app, so restore the test dataset afterwards.
 ## Per-release steps
 
 1. **Bump the version** in [`app/build.gradle.kts`](../app/build.gradle.kts):
-   - `versionCode` — integer, +1 every release (currently `30`).
-   - `versionName` — human string (currently `0.7.7`).
+   - `versionCode` — integer, +1 every release (currently `31`).
+   - `versionName` — human string (currently `0.7.9`).
 2. **Add the release notes in all three synced places** (kept in lock-step on purpose — see D-35):
    - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (e.g. `2.txt`) — F-Droid's "What's New"
      text. Keep the existing `1.txt` for the first release.
