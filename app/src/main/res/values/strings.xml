@@ -575,6 +575,7 @@
     <string name="settings_manage_ejaculation">Finish locations</string>
     <string name="settings_manage_orientations">Orientations</string>
     <string name="settings_backup">Backup &amp; restore</string>
+    <string name="settings_backup_row_desc">Export, restore, check a backup or import a CSV file.</string>
     <string name="settings_export">Export encrypted backup</string>
     <string name="settings_import">Import backup</string>
     <string name="settings_backup_desc">Backups are password-encrypted and include everything (photos too). Keep the password safe — there\'s no recovery if you lose it.</string>

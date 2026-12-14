@@ -79,6 +79,7 @@ import app.tryst.ui.lock.ChangePinScreen
 import app.tryst.ui.partner.PartnersScreen
 import app.tryst.ui.profile.ProfileScreen
 import app.tryst.ui.search.SearchScreen
+import app.tryst.ui.settings.BackupSettingsScreen
 import app.tryst.ui.settings.CatalogManageRoute
 import app.tryst.ui.settings.CategoriesScreen
 import app.tryst.ui.settings.CsvImportScreen
@@ -109,6 +110,7 @@ private object Routes {
     fun cyclePeriod(id: String) = "cycle/period/$id"
     const val CYCLE_SYMPTOMS = "cycle/symptoms"
     const val SETTINGS = "settings"
+    const val SETTINGS_BACKUP = "settings/backup"
     const val SETTINGS_CYCLE = "settings/cycle"
     const val SETTINGS_CATEGORIES = "settings/categories"
     const val SETTINGS_LAYOUT = "settings/layout"
@@ -251,7 +253,7 @@ fun TrystApp() {
                         if (width == WidthClass.EXPANDED) {
                             HistoryTwoPane(
                                 onOpenSearch = { navController.navigate(Routes.SEARCH) },
-                                onOpenBackup = { navController.navigateTop(Routes.SETTINGS) },
+                                onOpenBackup = { navController.navigate(Routes.SETTINGS_BACKUP) },
                                 sharedScope = this@SharedTransitionLayout,
                                 animatedScope = this,
                             )
@@ -260,7 +262,7 @@ fun TrystApp() {
                                 onAddEncounter = { date -> navController.navigate(if (date == null) Routes.ENCOUNTER_NEW else Routes.encounterNewOn(date)) },
                                 onOpenEncounter = { id -> navController.navigate(Routes.encounterEdit(id)) },
                                 onOpenSearch = { navController.navigate(Routes.SEARCH) },
-                                onOpenBackup = { navController.navigateTop(Routes.SETTINGS) },
+                                onOpenBackup = { navController.navigate(Routes.SETTINGS_BACKUP) },
                                 sharedScope = this@SharedTransitionLayout,
                                 animatedScope = this,
                             )
@@ -321,6 +323,7 @@ fun TrystApp() {
                     }
                     composable(Routes.SETTINGS) {
                         SettingsScreen(
+                            onOpenBackup = { navController.navigate(Routes.SETTINGS_BACKUP) },
                             onOpenCycle = { navController.navigate(Routes.SETTINGS_CYCLE) },
                             onOpenCategories = { navController.navigate(Routes.SETTINGS_CATEGORIES) },
                             onOpenLayout = { navController.navigate(Routes.SETTINGS_LAYOUT) },
@@ -330,7 +333,6 @@ fun TrystApp() {
                             onOpenReset = { navController.navigate(Routes.RESET) },
                             onOpenWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
                             onOpenProfile = { navController.navigate(Routes.PROFILE) },
-                            onOpenCsvImport = { navController.navigate(Routes.CSV_IMPORT) },
                         )
                     }
                     composable(Routes.SETTINGS_SECURITY) {
@@ -359,6 +361,12 @@ fun TrystApp() {
                         CycleSettingsScreen(
                             onBack = { navController.popBackStack() },
                             onManageSymptoms = { navController.navigate(Routes.CYCLE_SYMPTOMS) },
+                        )
+                    }
+                    composable(Routes.SETTINGS_BACKUP) {
+                        BackupSettingsScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenCsvImport = { navController.navigate(Routes.CSV_IMPORT) },
                         )
                     }
                     composable(Routes.GALLERY_SETTINGS) {
