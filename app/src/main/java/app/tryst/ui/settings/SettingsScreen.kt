@@ -86,7 +86,7 @@ fun SettingsScreen(
     onOpenReset: () -> Unit = {},
     onOpenWhatsNew: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
-    onManageCategory: (String) -> Unit = {},
+    onOpenCategories: () -> Unit = {},
     onOpenCsvImport: () -> Unit = {},
     onManageSymptoms: () -> Unit = {},
 ) {
@@ -171,6 +171,15 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
+            SettingsRow(
+                icon = Icons.Filled.Category,
+                title = stringResource(R.string.settings_categories),
+                description = stringResource(R.string.settings_categories_row_desc),
+                onClick = onOpenCategories,
+            )
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
             // ─── Cycle tracking (CYC-1), optional and off by default ───────────────
             Text(stringResource(R.string.settings_cycle), style = MaterialTheme.typography.titleMedium)
             SettingsToggleRow(
@@ -223,28 +232,6 @@ fun SettingsScreen(
                     },
                     onDismiss = { pickCyclePeople = false },
                 )
-            }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-            Text(stringResource(R.string.settings_categories), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.settings_categories_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val categoryRows = listOf(
-                R.string.settings_manage_acts to CatalogCategory.ACTS,
-                R.string.settings_manage_kinks to CatalogCategory.KINKS,
-                R.string.settings_manage_positions to CatalogCategory.POSITIONS,
-                R.string.settings_manage_toys to CatalogCategory.TOYS,
-                R.string.settings_manage_occasions to CatalogCategory.OCCASIONS,
-                R.string.settings_manage_ejaculation to CatalogCategory.EJACULATION,
-                R.string.settings_manage_orgasm_types to CatalogCategory.ORGASM_TYPES,
-                R.string.settings_manage_orientations to CatalogCategory.ORIENTATIONS,
-            )
-            for ((label, category) in categoryRows) {
-                SettingsRow(icon = Icons.Filled.Category, title = stringResource(label), onClick = { onManageCategory(category) })
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
