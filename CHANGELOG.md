@@ -20,6 +20,10 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
 - Categories are listed alphabetically. The Gallery settings are now called Photos, like the tab.
 - What's new moved inside About, along with the note on how your data is protected. The Lock now row is gone; the
   lock button in the top bar does the same.
+- **Clearer explanations.** The privacy note now says fingerprint can't rescue a forgotten PIN and that ten wrong PINs
+  erase everything; PIN setup and Security say so too. Reset preferences now says it turns cycle tracking off. Cycle
+  estimates warn against using them to prevent or plan a pregnancy. About states there's no warranty and where the
+  source is, and notes that original photos stay where they were.
 
 ### Security
 - **Auto-lock after a picker or camera** (RV-S2). Leaving Tryst from a photo, camera or file picker could leave it

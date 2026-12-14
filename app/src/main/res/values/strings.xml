@@ -67,7 +67,7 @@
     <!-- ============================================================= -->
     <string name="setup_create_title">Create a PIN</string>
     <string name="setup_confirm_title">Confirm your PIN</string>
-    <string name="setup_create_subtitle">Choose a 6-digit PIN to lock Tryst. It\'s separate from your phone\'s PIN, and can\'t be recovered if forgotten.</string>
+    <string name="setup_create_subtitle">Choose a 6-digit PIN to lock Tryst. It\'s separate from your phone\'s PIN and can\'t be recovered if forgotten. Ten wrong tries erase everything.</string>
     <string name="setup_confirm_subtitle">Enter the same 6 digits again.</string>
     <string name="setup_pin_mismatch">PINs didn\'t match — start over.</string>
     <string name="lock_pin_title">Enter your PIN</string>
@@ -393,7 +393,7 @@
 
     <!-- CSV import (QOL-7: promoted from an AlertDialog to a full-screen route) -->
     <string name="csv_import_title">Import from CSV</string>
-    <string name="csv_import_intro">Bring in encounter history from another app\'s CSV export or a spreadsheet. Nothing leaves your device; the file is parsed locally and inserted into your encrypted database.</string>
+    <string name="csv_import_intro">Bring in encounter history from another app\'s CSV export or a spreadsheet. Nothing leaves your device; the file is parsed locally and inserted into your encrypted database. The CSV file itself isn\'t encrypted and stays where it is, so delete it if you don\'t want to keep it.</string>
     <string name="csv_import_pick">Pick a CSV file</string>
     <string name="csv_import_pick_another">Pick a different CSV file</string>
     <string name="csv_import_map_hint">Map each Tryst field to a column below. * fields are required.</string>
@@ -520,14 +520,14 @@
     <string name="settings_insights_layout">Insights layout</string>
     <string name="settings_profile">Your profile</string>
     <string name="settings_profile_desc">Your own photo and details — stored encrypted on this device, like everything else.</string>
-    <string name="settings_about_app_blurb">Tryst keeps everything on this device — no account, no sync, and no internet access at all, so nothing can leak to a server. Your entries and photos are encrypted at rest behind your PIN (and optional biometric unlock), and the app locks itself when it leaves the screen. There\'s no password recovery: if you forget your PIN with no biometric set, the data can\'t be unlocked. The only way to move your data to a new phone is the encrypted backup under Backup &amp; restore.</string>
+    <string name="settings_about_app_blurb">Everything stays on this device. There\'s no account, no sync and no internet access at all. Your entries and photos are encrypted behind your PIN, and Tryst locks when you leave it, after the delay you pick under Security and privacy.\n\nThere\'s no way to recover a forgotten PIN. Fingerprint unlock only works for 3 days after you last typed it, and not after a restart. Ten wrong PINs with no right one in between erase everything.\n\nAdding a photo makes an encrypted copy. The original stays wherever it was, including your phone\'s gallery. Your data only leaves Tryst if you send it out: by exporting a backup, or by copying a photo\'s location or opening it in a map app. A backup stays encrypted, but if you save it to a cloud drive it\'s no longer only on your phone.\n\nIf you add photos or details about other people, make sure they\'re okay with it.</string>
     <string name="settings_haptics">Haptics</string>
     <string name="settings_default_calendar">Open Trysts in calendar view</string>
     <string name="settings_week_start">Calendar week start</string>
     <string name="settings_week_start_sunday">Sunday</string>
     <string name="settings_week_start_monday">Monday</string>
     <string name="settings_autolock">Auto-lock</string>
-    <string name="settings_autolock_desc">Lock when Tryst leaves the screen. A longer delay is more convenient but keeps your data unlocked in memory during that window.</string>
+    <string name="settings_autolock_desc">How long Tryst can be out of sight before it locks. Taking or picking a photo or file gets up to 5 minutes. A longer delay keeps your data unlocked in memory for that long.</string>
     <string name="settings_autolock_immediate">Immediately</string>
     <string name="settings_autolock_30s">30s</string>
     <string name="settings_autolock_1m">1 min</string>
@@ -542,6 +542,8 @@
     <string name="settings_security">Security and privacy</string>
     <string name="settings_security_desc">PIN, auto-lock, fingerprint and photo privacy.</string>
     <string name="settings_biometric_switch">Fingerprint unlock</string>
+    <string name="settings_biometric_switch_desc">Open Tryst with any fingerprint saved on this phone. You still need your PIN after a restart, or 3 days after you last typed it. Adding a new fingerprint turns this off.</string>
+    <string name="settings_pin_wipe_hint">Ten wrong PINs, with no right one in between, erase everything in Tryst. A forgotten PIN can\'t be recovered.</string>
     <string name="settings_photos">Photos</string>
     <string name="settings_biometric_unavailable">Biometric unlock isn\'t available on this device.</string>
     <string name="settings_biometric_enable">Enable biometric unlock</string>
@@ -577,25 +579,25 @@
     <string name="settings_backup_row_desc">Export, restore, check a backup or import a CSV file.</string>
     <string name="settings_export">Export encrypted backup</string>
     <string name="settings_import">Import backup</string>
-    <string name="settings_backup_desc">Backups are password-encrypted and include everything (photos too). Keep the password safe — there\'s no recovery if you lose it.</string>
+    <string name="settings_backup_desc">Backups are password-encrypted and include everything (photos too). One saved to a cloud drive leaves your phone, still encrypted. Keep the password safe: there\'s no recovery if you lose it.</string>
     <string name="settings_import_csv">Import from CSV (other apps)</string>
     <string name="settings_csv_desc">Bring in encounter history from other apps/spreadsheets via CSV — you map the columns to Tryst fields.</string>
     <string name="settings_delete_all">Delete all data…</string>
-    <string name="settings_delete_all_desc">Permanently erases every encounter, partner, photo, and your PIN. Opens a confirmation page — this cannot be undone.</string>
+    <string name="settings_delete_all_desc">Permanently erases your trysts, partners, photos, cycle data, profile, categories and PIN. Backup files you exported aren\'t touched. Opens a confirmation page.</string>
     <string name="settings_about">About</string>
     <string name="settings_about_row_desc">What\'s new, how your data is protected, and licenses.</string>
     <!-- Reset-all sub-page (ResetDataScreen) -->
     <string name="reset_title">Delete all data</string>
     <string name="reset_warning_headline">This erases everything, permanently</string>
-    <string name="reset_message">Deleting wipes every encounter, partner, and photo, clears your PIN and biometric unlock, and returns Tryst to first-run setup. There is no backup and no recovery — if you want to keep anything, export an encrypted backup first.</string>
+    <string name="reset_message">Deleting wipes every tryst, partner and photo, your profile, categories and cycle data, clears your PIN and fingerprint unlock, and returns Tryst to first-run setup. Backup files you\'ve already exported aren\'t touched. Without one there\'s no way to get anything back, so export an encrypted backup first if you want to keep anything.</string>
     <string name="reset_confirm_word">DELETE</string>
     <string name="reset_confirm_instruction">To confirm, type %1$s in the box below.</string>
     <string name="reset_confirm_field_label">Type %1$s to confirm</string>
     <string name="reset_confirm_button">Permanently erase everything</string>
     <string name="reset_prefs_headline">Reset preferences to default</string>
-    <string name="reset_prefs_message">Resets appearance, general, Insights layout, and Photos layout settings back to their defaults. Your encounters, partners, and photos are not touched, and the Photos privacy gate (blur/re-auth) is left as you set it.</string>
+    <string name="reset_prefs_message">Resets appearance, general, auto-lock, Insights layout and Photos layout settings to their defaults. It also turns cycle tracking off, though your logged periods are kept. Your trysts, partners and photos aren\'t touched, and the Photos blur and re-auth settings stay as you set them.</string>
     <string name="reset_prefs_button">Reset preferences…</string>
-    <string name="reset_prefs_confirm_message">Reset all appearance, general, and layout preferences to their defaults? Your data isn\'t affected.</string>
+    <string name="reset_prefs_confirm_message">Reset appearance, general, auto-lock, layout and cycle settings to their defaults? Cycle tracking turns off. Nothing you\'ve logged is deleted.</string>
 
     <!-- Backup password dialog -->
     <string name="settings_backup_pw_set_title">Set a backup password</string>
@@ -603,7 +605,7 @@
     <string name="settings_backup_wipe_first">Replace my current data with the backup (recommended)</string>
     <string name="settings_backup_wipe_first_desc">When off, the backup is merged on top of what\'s already in the app. Turn off only if you know you want to combine two datasets.</string>
     <string name="settings_backup_include_settings">Include my settings</string>
-    <string name="settings_backup_include_settings_desc">Carries theme, general, Insights layout, and Photos layout preferences so they survive a restore onto a new phone. Never includes your PIN or biometric setup.</string>
+    <string name="settings_backup_include_settings_desc">Carries your theme, general, auto-lock, cycle, Insights layout and Photos layout settings to a new phone. Never includes your PIN or fingerprint setup.</string>
     <string name="settings_password_label">Password</string>
     <string name="settings_confirm_password_label">Confirm password</string>
     <string name="settings_password_mismatch">Passwords don\'t match.</string>
@@ -745,8 +747,8 @@
     <!-- ============================================================= -->
     <string name="about_version">Version %1$s</string>
     <string name="about_app_summary_title">What Tryst is</string>
-    <string name="about_app_summary">Tryst is a private, local-only journal for your intimate life. Log encounters in as much detail as you like — partners, acts, positions, protection, mood, place, occasion, toys, kinks, a rating, orgasms, notes, and encrypted photos — then explore on-device Insights and Achievements built entirely from your own history.\n\nEvery category is yours. Tryst ships almost nothing predefined: it starts you off with a few neutral entries (like Kissing or Date night) that are just editable rows, and you add, rename, or remove your own acts, kinks, positions, toys, occasions, and finish locations under Settings → Categories. Everything you add counts fully across Insights and Achievements.\n\nNothing ever leaves your phone — no account, no sync, no internet access at all.</string>
-    <string name="about_license_body">Tryst is free, open-source software, licensed under the GNU General Public License v3.0 (GPLv3). You may use, study, share, and modify it; redistributed versions must also be GPLv3 and ship their source. The full license text is in the LICENSE file of the source repository.</string>
+    <string name="about_app_summary">Tryst is a private, local-only journal for your intimate life. Log trysts in as much detail as you like: partners, acts, positions, protection, mood, place, occasion, toys, kinks, a rating, orgasms, notes and encrypted photos. Insights and Achievements are built on your phone from your own history, and cycle tracking is there if you turn it on.\n\nEvery category is yours. Tryst ships almost nothing predefined. You get a few neutral entries (like Kissing or Date night) that are just editable rows, and you add, rename or remove your own acts, finish locations, kinks, occasions, orgasm types, orientations, positions and toys under Settings → Categories. Period symptoms are under Cycle tracking.</string>
+    <string name="about_license_body">Tryst is free, open-source software, licensed under the GNU General Public License v3.0 (GPLv3). You may use, study, share, and modify it; redistributed versions must also be GPLv3 and ship their source.\n\nIt comes with no warranty, to the extent the law allows. The source code and the full license are at github.com/herbiewalker/tryst.</string>
     <string name="about_oss_title">Open-source licenses</string>
     <string name="about_oss_intro">Tryst is built with these open-source components. Each is used under its own license, all of which are compatible with GPLv3.</string>
 
@@ -790,7 +792,7 @@
     <!-- Cycle tracking (CYC-1, 0.7.0). Optional, off by default. -->
     <string name="nav_cycle">Cycle</string>
     <string name="cycle_title">Cycle</string>
-    <string name="cycle_intro">Log when a period starts. Tryst fills in the most likely length and flow, and you can change any day later. Estimates are only a guide, not medical advice.</string>
+    <string name="cycle_intro">Log when a period starts. Tryst fills in the most likely length and flow, and you can change any day later. Estimates are only a guide, not medical advice. Don\'t use them to prevent or plan a pregnancy.</string>
     <string name="cycle_status_none">Nothing logged yet</string>
     <string name="cycle_status_on">On period, day %1$d. Last day %2$s</string>
     <string name="cycle_status_on_estimated">On period, day %1$d. Likely ends around %2$s</string>
@@ -867,7 +869,7 @@
         <item quantity="other">Usual period: %d days</item>
     </plurals>
     <string name="settings_cycle_predictions">Show predictions</string>
-    <string name="settings_cycle_predictions_desc">Estimates the next period from the cycles you\'ve logged. Needs 3 cycles and stays hidden when they vary a lot. A guide only, not medical advice.</string>
+    <string name="settings_cycle_predictions_desc">Estimates the next period from the cycles you\'ve logged. Needs 3 cycles and stays hidden when they vary a lot. A guide only, not medical advice. Don\'t use it to prevent or plan a pregnancy.</string>
     <string name="settings_cycle_symptoms_desc">The symptoms you can log on period days, shared by everyone.</string>
     <string name="settings_cycle_calendar">Show on the Trysts calendar</string>
     <string name="settings_cycle_calendar_desc">Marks period days along the bottom of each day, in each person\'s color. With predictions on, a faint outline marks when the next one is likely.</string>

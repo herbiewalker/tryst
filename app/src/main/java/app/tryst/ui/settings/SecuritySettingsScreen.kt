@@ -53,6 +53,7 @@ private val PHOTO_GRACE_OPTIONS = listOf(0, 15, 30, 60, 300)
 fun SecuritySettingsScreen(onBack: () -> Unit, onChangePin: () -> Unit) {
     SettingsPage(title = stringResource(R.string.settings_security), onBack = onBack) {
         SettingsRow(icon = Icons.Filled.Password, title = stringResource(R.string.settings_change_pin), onClick = onChangePin)
+        Hint(stringResource(R.string.settings_pin_wipe_hint))
         AutoLockChoice()
         BiometricSetting()
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -102,7 +103,7 @@ private fun BiometricSetting(viewModel: LockViewModel = hiltViewModel()) {
     }
     SettingsToggleRow(
         title = stringResource(R.string.settings_biometric_switch),
-        description = promptSubtitle,
+        description = stringResource(R.string.settings_biometric_switch_desc),
         checked = enabled,
         onCheckedChange = { wanted ->
             if (!wanted) {
