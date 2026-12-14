@@ -13,6 +13,9 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
 
 ## [Unreleased]
 
+- About now says plainly to use Tryst at your own risk: no warranty, no liability for loss or damage including lost
+  data, and keep your own backups.
+
 ## [0.7.9] — 2026-12-13 (versionCode 31)
 
 Includes the 0.7.8 lock and durability fixes, which weren't released on their own.
