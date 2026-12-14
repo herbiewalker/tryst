@@ -7,7 +7,7 @@ signing key. This document is the checklist for cutting a release and getting it
 **The release is a script**, not the manual steps below — run `.\release.ps1 -Version X.Y.Z
 -VersionCode N` from the repo root (first used for v0.6.0). It writes the version bump, checks
 `CHANGELOG.md` / the fastlane changelog / `ReleaseNotes.kt` agree, runs the release build + every
-constraint guard, archives the R8 mapping under `archive/vX.Y.Z/`, then commits, tags last,
+constraint guard, archives the R8 mapping as `archive/vX.Y.Z/mapping.txt.gz` (gitignored, so back that folder up yourself), then commits, tags last,
 pushes, and updates that version line's notes-only GitHub Release from the changelog. The steps below are what it automates — read them to understand *why*, or to do a step by
 hand if the script can't (e.g. a first-time fdroiddata submission).
 
@@ -63,8 +63,10 @@ instrumented tests uninstall the app, so restore the test dataset afterwards.
    git push; git push --tags
    ```
    (Pushing to `main` needs the user's explicit per-request authorization.)
-6. **Archive the R8 mapping** for the release from `app/build/outputs/mapping/release/mapping.txt` (kept
-   per-release for deobfuscating any locally-reported stack trace; never shipped).
+6. **Archive the R8 mapping** for the release from `app/build/outputs/mapping/release/mapping.txt` to
+   `archive/vX.Y.Z/mapping.txt.gz`, for deobfuscating any locally-reported stack trace (gitignored and never
+   shipped, so back it up). To use one, `gzip -dk mapping.txt.gz`, then run `retrace mapping.txt trace.txt` from
+   the Android SDK command-line tools.
 7. **Update the line's GitHub Release.** There is one per version line (`Tryst 0.7`, `Tryst 0.8`), holding the
    `CHANGELOG.md` sections of every version in that line, with **no files attached**. An APK from us would carry a
    different signature from F-Droid's, so switching between the two would mean uninstalling, which deletes the data.

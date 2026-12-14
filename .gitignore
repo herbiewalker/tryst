@@ -6,6 +6,10 @@ local.properties
 captures/
 .cxx/
 
+# R8 mapping archive written by release.ps1. Kept on the release machine only (D-81): ~55 MB of text per
+# release is too big to track.
+/archive/
+
 # Keystores / signing — never commit
 *.jks
 *.keystore

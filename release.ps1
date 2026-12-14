@@ -107,8 +107,12 @@ $archiveDir = "archive\v$Version"
 New-Item -ItemType Directory -Force -Path $archiveDir | Out-Null
 $mappingSrc = 'app\build\outputs\mapping\release\mapping.txt'
 if (Test-Path $mappingSrc) {
-    Copy-Item $mappingSrc "$archiveDir\mapping.txt" -Force
-    Write-Host "Archived mapping.txt to $archiveDir\"
+    # Gzipped (about 55 MB down to 4 MB) and gitignored: the archive stays on this machine, not in the repo.
+    $in = [IO.File]::OpenRead((Resolve-Path $mappingSrc).Path)
+    $out = [IO.File]::Create((Join-Path (Resolve-Path $archiveDir).Path 'mapping.txt.gz'))
+    $gzip = New-Object IO.Compression.GZipStream($out, [IO.Compression.CompressionLevel]::Optimal)
+    try { $in.CopyTo($gzip) } finally { $gzip.Dispose(); $out.Dispose(); $in.Dispose() }
+    Write-Host "Archived mapping.txt.gz to $archiveDir\"
 } else {
     Write-Host "No mapping.txt found (unexpected after a release build) - continuing anyway." -ForegroundColor Yellow
 }

@@ -930,6 +930,11 @@
   importance, not alphabetically; the Categories page is alphabetical because it is a list of equals. No preference
   keys changed, so settings and backups are unaffected. Built on its own branch (`settings-reorg`) and merged before 0.7.9 was tagged, so it ships with 0.7.9.
 
+- **D-81 (2026-12-14) R8 mappings are gzipped and kept out of git.** Each release's `mapping.txt` is about 55-59 MB,
+  over GitHub's 50 MB warning size, and the checkout had reached 870 MB. `release.ps1` now writes
+  `archive/vX.Y.Z/mapping.txt.gz` (about 4 MB) and `archive/` is gitignored, so the release machine holds the only
+  archive and it needs its own backup. Mappings for 0.6.0 to 0.7.9 stay in git history (history was not rewritten).
+
 > **Standing follow-ups (not blockers, tracked here as pointers):**
 > **history filters/search** (deferred features, ROADMAP M3 — **filters/search shipped in v0.4.0**;
 > only the M3-era "filter chip on History" idea remains, superseded by dedicated Search); **VACUUM
