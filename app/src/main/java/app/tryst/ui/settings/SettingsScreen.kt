@@ -41,7 +41,6 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.TableChart
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,15 +79,14 @@ private val PASSWORD_KEYBOARD = KeyboardOptions(keyboardType = KeyboardType.Pass
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onCustomizeInsights: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
     onOpenSecurity: () -> Unit = {},
     onOpenGeneral: () -> Unit = {},
+    onOpenLayout: () -> Unit = {},
     onOpenReset: () -> Unit = {},
     onOpenWhatsNew: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
     onManageCategory: (String) -> Unit = {},
-    onCustomizeGallery: () -> Unit = {},
     onOpenCsvImport: () -> Unit = {},
     onManageSymptoms: () -> Unit = {},
 ) {
@@ -164,19 +162,11 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            // ─── Customize tabs ───────────────────────────────────────────────────
-            Text(stringResource(R.string.settings_customize), style = MaterialTheme.typography.titleMedium)
-            SettingsRow(
-                icon = Icons.Filled.Tune,
-                title = stringResource(R.string.settings_customize_insights),
-                description = stringResource(R.string.settings_insights_desc),
-                onClick = onCustomizeInsights,
-            )
             SettingsRow(
                 icon = Icons.Filled.GridView,
-                title = stringResource(R.string.settings_customize_gallery),
-                description = stringResource(R.string.settings_gallery_desc),
-                onClick = onCustomizeGallery,
+                title = stringResource(R.string.settings_layout),
+                description = stringResource(R.string.settings_layout_desc),
+                onClick = onOpenLayout,
             )
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

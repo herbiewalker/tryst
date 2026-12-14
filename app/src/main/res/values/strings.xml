@@ -516,7 +516,9 @@
     <string name="settings_title">Settings</string>
     <!-- Section headers (Settings screen) -->
     <string name="settings_you">You</string>
-    <string name="settings_customize">Customize tabs</string>
+    <string name="settings_layout">Photos and Insights layout</string>
+    <string name="settings_layout_desc">How the Photos and Insights tabs arrange what they show.</string>
+    <string name="settings_insights_layout">Insights layout</string>
     <string name="settings_profile">Your profile</string>
     <string name="settings_profile_desc">Your own photo and details — stored encrypted on this device, like everything else.</string>
     <string name="settings_about_app_blurb">Tryst keeps everything on this device — no account, no sync, and no internet access at all, so nothing can leak to a server. Your entries and photos are encrypted at rest behind your PIN (and optional biometric unlock), and the app locks itself when it leaves the screen. There\'s no password recovery: if you forget your PIN with no biometric set, the data can\'t be unlocked. The only way to move your data to a new phone is the encrypted backup under Backup &amp; restore.</string>
@@ -559,8 +561,8 @@
     <string name="settings_material_you_desc">Off uses Tryst\'s purple &amp; green palette; on follows your phone\'s wallpaper colors.</string>
     <string name="settings_customize_insights">Customize Insights</string>
     <string name="settings_insights_desc">Reorder or hide the stat boxes and pick a chart style on the Insights tab.</string>
-    <string name="settings_gallery">Gallery</string>
-    <string name="settings_customize_gallery">Customize Gallery</string>
+    <string name="settings_gallery">Photos</string>
+    <string name="settings_customize_gallery">Photos layout</string>
     <string name="settings_gallery_desc">Choose how the Photos tab lays out — grouped by date, a flat grid, by partner, a large feed, an aspect-preserving mosaic, or a People grid of avatars — plus column count and sort order. Long-press a photo to select and act on several at once; tap the heart to mark favourites.</string>
     <string name="settings_categories">Categories</string>
     <string name="settings_categories_desc">Tryst ships almost no built-in categories — add your own acts, kinks, positions, toys, occasions, and finish locations, and rename or remove them any time.</string>

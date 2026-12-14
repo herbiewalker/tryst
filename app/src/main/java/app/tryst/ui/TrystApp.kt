@@ -83,6 +83,7 @@ import app.tryst.ui.settings.CatalogManageRoute
 import app.tryst.ui.settings.CsvImportScreen
 import app.tryst.ui.settings.GeneralSettingsScreen
 import app.tryst.ui.settings.GeneralSettingsViewModel
+import app.tryst.ui.settings.LayoutSettingsScreen
 import app.tryst.ui.settings.ResetDataScreen
 import app.tryst.ui.settings.SecuritySettingsScreen
 import app.tryst.ui.settings.SettingsScreen
@@ -106,6 +107,7 @@ private object Routes {
     fun cyclePeriod(id: String) = "cycle/period/$id"
     const val CYCLE_SYMPTOMS = "cycle/symptoms"
     const val SETTINGS = "settings"
+    const val SETTINGS_LAYOUT = "settings/layout"
     const val SETTINGS_GENERAL = "settings/general"
     const val SETTINGS_SECURITY = "settings/security"
     const val ABOUT = "about"
@@ -315,15 +317,14 @@ fun TrystApp() {
                     }
                     composable(Routes.SETTINGS) {
                         SettingsScreen(
+                            onOpenLayout = { navController.navigate(Routes.SETTINGS_LAYOUT) },
                             onOpenGeneral = { navController.navigate(Routes.SETTINGS_GENERAL) },
-                            onCustomizeInsights = { navController.navigate(Routes.INSIGHTS_CUSTOMIZE) },
                             onOpenAbout = { navController.navigate(Routes.ABOUT) },
                             onOpenSecurity = { navController.navigate(Routes.SETTINGS_SECURITY) },
                             onOpenReset = { navController.navigate(Routes.RESET) },
                             onOpenWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
                             onOpenProfile = { navController.navigate(Routes.PROFILE) },
                             onManageCategory = { category -> navController.navigate(Routes.manageCategory(category)) },
-                            onCustomizeGallery = { navController.navigate(Routes.GALLERY_SETTINGS) },
                             onOpenCsvImport = { navController.navigate(Routes.CSV_IMPORT) },
                             onManageSymptoms = { navController.navigate(Routes.CYCLE_SYMPTOMS) },
                         )
@@ -336,6 +337,13 @@ fun TrystApp() {
                     }
                     composable(Routes.SETTINGS_GENERAL) {
                         GeneralSettingsScreen(onBack = { navController.popBackStack() })
+                    }
+                    composable(Routes.SETTINGS_LAYOUT) {
+                        LayoutSettingsScreen(
+                            onBack = { navController.popBackStack() },
+                            onPhotosLayout = { navController.navigate(Routes.GALLERY_SETTINGS) },
+                            onInsightsLayout = { navController.navigate(Routes.INSIGHTS_CUSTOMIZE) },
+                        )
                     }
                     composable(Routes.GALLERY_SETTINGS) {
                         GallerySettingsScreen(onBack = { navController.popBackStack() })
