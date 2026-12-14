@@ -331,7 +331,6 @@ fun TrystApp() {
                             onOpenAbout = { navController.navigate(Routes.ABOUT) },
                             onOpenSecurity = { navController.navigate(Routes.SETTINGS_SECURITY) },
                             onOpenReset = { navController.navigate(Routes.RESET) },
-                            onOpenWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
                             onOpenProfile = { navController.navigate(Routes.PROFILE) },
                         )
                     }
@@ -382,7 +381,10 @@ fun TrystApp() {
                         )
                     }
                     composable(Routes.ABOUT) {
-                        AboutScreen(onBack = { navController.popBackStack() })
+                        AboutScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
+                        )
                     }
                     composable(Routes.RESET) {
                         ResetDataScreen(onBack = { navController.popBackStack() })

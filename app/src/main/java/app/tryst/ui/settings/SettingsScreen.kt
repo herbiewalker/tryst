@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
@@ -55,7 +54,6 @@ fun SettingsScreen(
     onOpenGeneral: () -> Unit = {},
     onOpenLayout: () -> Unit = {},
     onOpenReset: () -> Unit = {},
-    onOpenWhatsNew: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
     onOpenCategories: () -> Unit = {},
     onOpenCycle: () -> Unit = {},
@@ -149,17 +147,10 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleMedium)
-            SettingsRow(
-                icon = Icons.Filled.NewReleases,
-                title = stringResource(R.string.settings_whats_new),
-                description = stringResource(R.string.settings_whats_new_desc),
-                onClick = onOpenWhatsNew,
-            )
             SettingsRow(
                 icon = Icons.Filled.Info,
-                title = stringResource(R.string.settings_about_button),
-                description = stringResource(R.string.settings_about_desc),
+                title = stringResource(R.string.settings_about),
+                description = stringResource(R.string.settings_about_row_desc),
                 onClick = onOpenAbout,
             )
         }

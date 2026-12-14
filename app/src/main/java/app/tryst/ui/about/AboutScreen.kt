@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +52,7 @@ import app.tryst.ui.brand.BrandMark
 import app.tryst.ui.common.AppVersion
 import app.tryst.ui.common.TooltipIconButton
 import app.tryst.ui.common.adaptiveContentWidth
+import app.tryst.ui.settings.SettingsRow
 
 /**
  * About + open-source notices (pre-release Pass 10). States Tryst's own license (GPLv3) and lists
@@ -59,7 +61,7 @@ import app.tryst.ui.common.adaptiveContentWidth
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(onBack: () -> Unit = {}) {
+fun AboutScreen(onBack: () -> Unit = {}, onOpenWhatsNew: () -> Unit = {}) {
     val context = LocalContext.current
     val versionName = remember { AppVersion.name(context) }
     var tapCount by remember { mutableIntStateOf(0) }
@@ -104,6 +106,12 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                     },
                 )
             }
+            SettingsRow(
+                icon = Icons.Filled.NewReleases,
+                title = stringResource(R.string.settings_whats_new),
+                description = stringResource(R.string.settings_whats_new_desc),
+                onClick = onOpenWhatsNew,
+            )
             Text(stringResource(R.string.about_app_summary_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.about_app_summary),
