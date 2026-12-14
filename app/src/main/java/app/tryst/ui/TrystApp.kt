@@ -82,6 +82,7 @@ import app.tryst.ui.search.SearchScreen
 import app.tryst.ui.settings.CatalogManageRoute
 import app.tryst.ui.settings.CategoriesScreen
 import app.tryst.ui.settings.CsvImportScreen
+import app.tryst.ui.settings.CycleSettingsScreen
 import app.tryst.ui.settings.GeneralSettingsScreen
 import app.tryst.ui.settings.GeneralSettingsViewModel
 import app.tryst.ui.settings.LayoutSettingsScreen
@@ -108,6 +109,7 @@ private object Routes {
     fun cyclePeriod(id: String) = "cycle/period/$id"
     const val CYCLE_SYMPTOMS = "cycle/symptoms"
     const val SETTINGS = "settings"
+    const val SETTINGS_CYCLE = "settings/cycle"
     const val SETTINGS_CATEGORIES = "settings/categories"
     const val SETTINGS_LAYOUT = "settings/layout"
     const val SETTINGS_GENERAL = "settings/general"
@@ -319,6 +321,7 @@ fun TrystApp() {
                     }
                     composable(Routes.SETTINGS) {
                         SettingsScreen(
+                            onOpenCycle = { navController.navigate(Routes.SETTINGS_CYCLE) },
                             onOpenCategories = { navController.navigate(Routes.SETTINGS_CATEGORIES) },
                             onOpenLayout = { navController.navigate(Routes.SETTINGS_LAYOUT) },
                             onOpenGeneral = { navController.navigate(Routes.SETTINGS_GENERAL) },
@@ -328,7 +331,6 @@ fun TrystApp() {
                             onOpenWhatsNew = { navController.navigate(Routes.WHATS_NEW) },
                             onOpenProfile = { navController.navigate(Routes.PROFILE) },
                             onOpenCsvImport = { navController.navigate(Routes.CSV_IMPORT) },
-                            onManageSymptoms = { navController.navigate(Routes.CYCLE_SYMPTOMS) },
                         )
                     }
                     composable(Routes.SETTINGS_SECURITY) {
@@ -351,6 +353,12 @@ fun TrystApp() {
                         CategoriesScreen(
                             onBack = { navController.popBackStack() },
                             onManageCategory = { category -> navController.navigate(Routes.manageCategory(category)) },
+                        )
+                    }
+                    composable(Routes.SETTINGS_CYCLE) {
+                        CycleSettingsScreen(
+                            onBack = { navController.popBackStack() },
+                            onManageSymptoms = { navController.navigate(Routes.CYCLE_SYMPTOMS) },
                         )
                     }
                     composable(Routes.GALLERY_SETTINGS) {

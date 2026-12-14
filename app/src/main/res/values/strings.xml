@@ -844,6 +844,7 @@
     <string name="cycle_problem_overlap">That overlaps a period already logged for this person.</string>
     <string name="cycle_problem_end_before_start">The end can\'t be before the start.</string>
     <string name="settings_cycle">Cycle tracking</string>
+    <string name="settings_cycle_row_desc">Periods, predictions and calendar marks. Off unless you turn it on.</string>
     <string name="settings_cycle_enable">Track periods</string>
     <string name="settings_cycle_enable_desc">Adds a Cycle tab to log periods for you or a partner. Turning it off hides the tab and keeps the data.</string>
     <string name="cycle_prediction_next">Next period likely around %1$s (%2$s to %3$s). An estimate only.</string>

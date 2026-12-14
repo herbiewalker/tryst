@@ -28,6 +28,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.FactCheck
@@ -37,12 +38,10 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -69,8 +68,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tryst.R
 import app.tryst.ui.common.LockAction
 import app.tryst.ui.common.adaptiveContentWidth
-import app.tryst.ui.cycle.CyclePersonChoice
-import app.tryst.ui.cycle.CycleSettingsViewModel
 import java.time.LocalDate
 
 // Tells the keyboard this is a secret: no suggestions, no autocorrect, nothing learned.
@@ -88,16 +85,8 @@ fun SettingsScreen(
     onOpenProfile: () -> Unit = {},
     onOpenCategories: () -> Unit = {},
     onOpenCsvImport: () -> Unit = {},
-    onManageSymptoms: () -> Unit = {},
+    onOpenCycle: () -> Unit = {},
 ) {
-    val cycleViewModel: CycleSettingsViewModel = hiltViewModel()
-    val cycleEnabled by cycleViewModel.enabled.collectAsStateWithLifecycle()
-    val cyclePredictions by cycleViewModel.predictions.collectAsStateWithLifecycle()
-    val cycleCalendar by cycleViewModel.calendar.collectAsStateWithLifecycle()
-    val cycleCalendarOwners by cycleViewModel.calendarOwners.collectAsStateWithLifecycle()
-    val cyclePeople by cycleViewModel.people.collectAsStateWithLifecycle()
-    var pickCyclePeople by remember { mutableStateOf(false) }
-    var confirmDeleteCycle by remember { mutableStateOf(false) }
     val backupViewModel: BackupViewModel = hiltViewModel()
     var showExportPw by remember { mutableStateOf(false) }
     var showImportPw by remember { mutableStateOf(false) }
@@ -180,59 +169,12 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            // ─── Cycle tracking (CYC-1), optional and off by default ───────────────
-            Text(stringResource(R.string.settings_cycle), style = MaterialTheme.typography.titleMedium)
-            SettingsToggleRow(
-                title = stringResource(R.string.settings_cycle_enable),
-                description = stringResource(R.string.settings_cycle_enable_desc),
-                checked = cycleEnabled,
-                onCheckedChange = { cycleViewModel.setEnabled(it) },
+            SettingsRow(
+                icon = Icons.Filled.CalendarMonth,
+                title = stringResource(R.string.settings_cycle),
+                description = stringResource(R.string.settings_cycle_row_desc),
+                onClick = onOpenCycle,
             )
-            if (cycleEnabled) {
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_cycle_predictions),
-                    description = stringResource(R.string.settings_cycle_predictions_desc),
-                    checked = cyclePredictions,
-                    onCheckedChange = { cycleViewModel.setPredictions(it) },
-                )
-                SettingsRow(
-                    icon = Icons.Filled.Category,
-                    title = stringResource(R.string.cycle_symptoms_title),
-                    description = stringResource(R.string.settings_cycle_symptoms_desc),
-                    onClick = onManageSymptoms,
-                )
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_cycle_calendar),
-                    description = stringResource(R.string.settings_cycle_calendar_desc),
-                    checked = cycleCalendar,
-                    onCheckedChange = { cycleViewModel.setCalendar(it) },
-                )
-                if (cycleCalendar) {
-                    val you = stringResource(R.string.profile_you)
-                    val chosen = cyclePeople.filter { it.key in cycleCalendarOwners }
-                    SettingsRow(
-                        icon = Icons.Filled.People,
-                        title = stringResource(R.string.settings_cycle_calendar_people),
-                        description = if (chosen.isEmpty()) {
-                            stringResource(R.string.settings_cycle_calendar_everyone)
-                        } else {
-                            chosen.joinToString { it.name ?: you }
-                        },
-                        onClick = { pickCyclePeople = true },
-                    )
-                }
-            }
-            if (pickCyclePeople) {
-                CyclePeopleDialog(
-                    people = cyclePeople,
-                    initial = cycleCalendarOwners,
-                    onDone = {
-                        cycleViewModel.setCalendarOwners(it)
-                        pickCyclePeople = false
-                    },
-                    onDismiss = { pickCyclePeople = false },
-                )
-            }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
@@ -296,28 +238,6 @@ fun SettingsScreen(
                 tint = MaterialTheme.colorScheme.error,
                 onClick = onOpenReset,
             )
-            SettingsRow(
-                icon = Icons.Filled.DeleteForever,
-                title = stringResource(R.string.settings_cycle_delete),
-                description = stringResource(R.string.settings_cycle_delete_desc),
-                tint = MaterialTheme.colorScheme.error,
-                onClick = { confirmDeleteCycle = true },
-            )
-            if (confirmDeleteCycle) {
-                AlertDialog(
-                    onDismissRequest = { confirmDeleteCycle = false },
-                    title = { Text(stringResource(R.string.settings_cycle_delete_confirm_title)) },
-                    text = { Text(stringResource(R.string.settings_cycle_delete_confirm_body)) },
-                    confirmButton = {
-                        TextButton(onClick = { cycleViewModel.deleteAll { confirmDeleteCycle = false } }) {
-                            Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { confirmDeleteCycle = false }) { Text(stringResource(R.string.action_cancel)) }
-                    },
-                )
-            }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
@@ -477,47 +397,6 @@ private fun BackupPasswordDialog(
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(password, wipeFirst, includeSettings) }, enabled = valid) { Text(stringResource(R.string.action_ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
-}
-
-/** Whose periods the Trysts calendar shows (CYC-1, 0.7.2). Nobody ticked means everyone. */
-@Composable
-private fun CyclePeopleDialog(
-    people: List<CyclePersonChoice>,
-    initial: Set<String>,
-    onDone: (Set<String>) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var chosen by remember { mutableStateOf(initial.filter { key -> people.any { it.key == key } }.toSet()) }
-    val you = stringResource(R.string.profile_you)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_cycle_calendar_people)) },
-        text = {
-            Column {
-                Text(
-                    stringResource(R.string.settings_cycle_calendar_people_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                people.forEach { person ->
-                    val checked = person.key in chosen
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .toggleable(value = checked, role = Role.Checkbox) {
-                                chosen = if (it) chosen + person.key else chosen - person.key
-                            },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(checked = checked, onCheckedChange = null)
-                        Text(person.name ?: you, modifier = Modifier.padding(start = 12.dp))
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { onDone(chosen) }) { Text(stringResource(R.string.action_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
