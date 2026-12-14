@@ -928,7 +928,7 @@
   scroll of about 34 items became Your profile, Security and privacy, Appearance and general, Photos and Insights
   layout, Categories, Cycle tracking, Backup and restore, About, and Delete all data. The main list is ordered by
   importance, not alphabetically; the Categories page is alphabetical because it is a list of equals. No preference
-  keys changed, so settings and backups are unaffected. Built after 0.7.9 on its own branch (`settings-reorg`).
+  keys changed, so settings and backups are unaffected. Built on its own branch (`settings-reorg`) and merged before 0.7.9 was tagged, so it ships with 0.7.9.
 
 > **Standing follow-ups (not blockers, tracked here as pointers):**
 > **history filters/search** (deferred features, ROADMAP M3 — **filters/search shipped in v0.4.0**;
