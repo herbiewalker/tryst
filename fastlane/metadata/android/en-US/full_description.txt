@@ -19,6 +19,6 @@ What you can do:
 * Earn Achievements derived from your own log, including a Completionist badge for finishing them all.
 * Customize the look with light/dark themes and Material You dynamic color.
 
-Important — there is no password recovery. Your PIN is the only key. If you forget it and have not set up biometric unlock, your data cannot be unlocked: there is no email reset, because there is no server. Keep your PIN safe and use the encrypted export to back up your data.
+Important — there is no password recovery. Your PIN is the only key. Fingerprint unlock can't stand in for a forgotten PIN, because it only works for 3 days after you last typed it. Ten wrong PINs in a row erase everything. There is no email reset, because there is no server. Keep your PIN safe and use the encrypted export to back up your data.
 
 Tryst is free and open-source software under the GNU General Public License v3.0, so anyone can verify these privacy claims in the source.
