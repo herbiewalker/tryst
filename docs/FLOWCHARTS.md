@@ -1,6 +1,6 @@
 # Tryst — Logic Flowcharts
 
-> **Status:** Live — v0.7.7 / schema v23. Visual maps of how the app's core logic works, so a change can be
+> **Status:** Live — v0.7.9 / schema v23. Visual maps of how the app's core logic works, so a change can be
 > reasoned about before touching code. Diagrams are [Mermaid](https://mermaid.js.org/) — they render on
 > GitHub and in most Markdown viewers. Keep these in sync when the corresponding code changes.
 
@@ -25,9 +25,9 @@ stateDiagram-v2
     [*] --> Locked: vault initialized
     NeedsSetup --> Unlocked: setupPin(pin)
     Locked --> Unlocked: unlockWithPin(pin)
-    Locked --> Unlocked: unlockWithBiometric(cipher)
+    Locked --> Unlocked: unlockWithBiometric(cipher), same boot and PIN entered in last 72 h
     Locked --> NeedsSetup: 10 wrong PINs → vault self-wipe
-    Unlocked --> Locked: lock() / app backgrounded (auto-lock)
+    Unlocked --> Locked: lock() / lock button or shortcut / auto-lock
     Unlocked --> NeedsSetup: deleteAllData()
 
     note right of Unlocked
@@ -63,7 +63,8 @@ flowchart TD
 ## 3. Unlock sequence
 
 Unlock peels the two wrap layers (Keystore outer, PIN-derived inner). A wrong PIN fails the inner
-AEAD authentication, increments the attempt counter, and after 10 failures the vault self-wipes.
+AEAD authentication. Each try is counted before it is checked; after the 5th, 7th and 9th wrong PIN the pad waits
+30 s, 2 min and 5 min, and after 10 failures the vault self-wipes (D-78).
 
 ```mermaid
 sequenceDiagram
@@ -80,7 +81,7 @@ sequenceDiagram
     V->>KS: strip outer layer (Keystore key)
     V->>V: PBKDF2(pin, salt, iter) → pinKey;<br/>strip inner layer
     alt wrong PIN
-        V-->>SM: WrongPinException (attempt++)
+        V-->>SM: WrongPinException (already counted)
         Note over V: 10 fails → wipe() → NeedsSetup
     else correct PIN
         V-->>SM: DEK

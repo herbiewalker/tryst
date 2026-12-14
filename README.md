@@ -40,7 +40,7 @@ Privacy isn't a setting here — it's the architecture.
 - 🔑 **Locked to you.** A 6-digit app PIN (separate from your phone's), optional biometric unlock,
   auto-lock the moment Tryst leaves the screen, and `FLAG_SECURE` to blank screenshots and the
   app-switcher preview. The key is derived from your PIN and double-wrapped by a hardware-backed
-  Keystore key (StrongBox when available).
+  Keystore key (StrongBox when available). Wrong PINs bring longer waits, and the tenth erases everything.
 - 📵 **Zero tracking.** No analytics, ads, or crash-reporting SDKs of any kind — none are in the build.
 - 📤 **Your data is yours.** The only way it leaves the device is a manual, password-encrypted
   backup that you create and store yourself. There is no Tryst cloud, account or company server
@@ -143,6 +143,9 @@ Screenshots are black by design on-device (`FLAG_SECURE`).
 ✅ **Shipped.** Current release **v0.7.9** (versionCode 31, schema v23). Distribution is **F-Droid**,
 which builds and signs from this source. Tryst ships no binary and commits no signing key.
 
+- **0.7.9** hardens the lock and tidies Settings. Wrong PINs now bring waits before the tenth erases everything,
+  fingerprint unlock needs a recent PIN, a lock button and a launcher shortcut lock at once, and a lock lets a save
+  or backup finish first. Settings is now a short list of pages. It includes the 0.7.8 lock and durability fixes.
 - **0.7.7** adds orgasm details: a type and a finish location for each orgasm, yours and each partner's, in one
   row of chips with suggestions learned per person, plus Insights charts and a Search filter for types.
 - **0.7.6** adds a Cycle card to Insights: for one person at a time, cycle and period lengths over time, flow mix,
@@ -215,6 +218,9 @@ program live in [docs/ROADMAP.md](docs/ROADMAP.md), and post-1.0 plans in
 | [SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md) | Build & run on Windows |
 
 ## License
+
+Use Tryst at your own risk. It comes with no warranty, to the extent the law allows, and the developer isn't liable
+for any loss or damage from using it, including lost data. Keep your own backups.
 
 **GPLv3.** Tryst is free, open-source software under the
 [GNU General Public License v3.0](LICENSE) — so anyone can verify the privacy promises above, and any

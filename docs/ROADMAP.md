@@ -1,8 +1,12 @@
 # Tryst — Roadmap / Milestones
 
-> **Status:** Live — all milestones **M0–M8 complete**; the app has shipped through **v0.7.7**
+> **Status:** Live — all milestones **M0–M8 complete**; the app has shipped through **v0.7.9**
 > (schema v23). Each milestone ended runnable & tested. This file is the milestone *history* (see
 > the dated notes below); forward work lives in [ROADMAP_FUTURE.md](ROADMAP_FUTURE.md).
+
+> **Update (2026-12-14):** **v0.7.9** shipped (2026-12-13, versionCode 31) with the 0.7.8 fixes: the two hardening
+> patches from the 2026-11-29 code review (D-77, D-78), Settings as a short list of pages (D-80), and one GitHub
+> Release per version line (D-79). No schema change. Next is 0.8.0.
 
 > **Update (2026-11-28):** **v0.7.7** shipped and closes 7.x: orgasm details (ORG-1, D-76, schema v23). Each orgasm,
 > yours and each partner's, can carry types from a user-built list and finish locations, in one chip row per orgasm

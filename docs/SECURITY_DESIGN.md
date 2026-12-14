@@ -1,6 +1,6 @@
 # Tryst — Security & Encryption Design
 
-> **Status:** Live — v0.7.7 / schema v23. The implemented security design. Key model = **Keystore-only** with a
+> **Status:** Live — v0.7.9 / schema v23. The implemented security design. Key model = **Keystore-only** with a
 > distinct app PIN (§1 Decision); the rest of this doc describes what ships.
 
 ---
@@ -187,6 +187,7 @@ device + its lock; export needs its own independent password anyway.
 - KDF: PBKDF2 set to 600k iterations (OWASP); optional upgrade to Argon2id (memory-hard) later.
 - Keystore-backed monotonic attempt counter (harden lockout against file tampering).
 - Decoy/duress mode — **deferred** (leave seams; do not build in v1).
-- **2026-11-29 code review:** the lock and durability items shipping in 0.7.8 are described above. The rest (PIN
-  backoff, in-flight work at lock, KEK binding and rotation, per-blob keys and others) are specified in
-  [audits/2026-11-29-code-review.md](audits/2026-11-29-code-review.md) and scheduled by D-77.
+- **2026-11-29 code review:** the 0.7.8 and 0.7.9 items (lock, durability, PIN waits, biometric re-auth, work in
+  flight at lock) shipped together in v0.7.9 and are described above. The rest (KEK binding and rotation, per-blob
+  keys and others) are specified in [audits/2026-11-29-code-review.md](audits/2026-11-29-code-review.md) and
+  scheduled by D-77.

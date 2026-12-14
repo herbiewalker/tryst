@@ -1,6 +1,6 @@
 # Tryst — Requirements
 
-> **Status:** Live — shipped through **v0.7.7** (schema v23). The v1 scope below is fully
+> **Status:** Live — shipped through **v0.7.9** (schema v23). The v1 scope below is fully
 > implemented; post-1.0 work is tracked in [ROADMAP_FUTURE.md](ROADMAP_FUTURE.md).
 
 ## 1. Vision
@@ -55,8 +55,9 @@ with deeply personal data. Inspired by the iOS app *Nice*.
   protects the data-encryption key; there is no recovery if it's forgotten (see
   [SECURITY_DESIGN.md](SECURITY_DESIGN.md)). *Implemented as a PIN, not a passphrase (see DECISIONS D-12).*
   The PIN can be **changed** later (Settings → Security and privacy) without data loss — D-31.
-- **FR-18** A **General** settings section: app/how-it-works info, change PIN, auto-lock timeout (FR-12),
-  haptics on/off, calendar week start.
+- **FR-18** **Settings** is a short list ordered by importance (D-80, 0.7.9): Your profile, Security and privacy (change
+  PIN, auto-lock FR-12, fingerprint, Photos privacy gates), Appearance and general (theme, haptics, calendar week
+  start), Photos and Insights layout, Categories, Cycle tracking, Backup and restore, About, and Delete all data.
 
 ### 4.5 Discovery & exploration (v0.4.x)
 - **FR-23** **Full-text search** across the encounter log (note + partner names + resolved category

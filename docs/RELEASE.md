@@ -123,7 +123,7 @@ Notes:
 - F-Droid reads the **fastlane metadata committed in this repo** (`fastlane/metadata/android/en-US/`) for
   the title / descriptions / per-version changelogs — keep those current; the `Description:` in the recipe
   is only a fallback.
-- `UpdateCheckMode: Tags` + `AutoUpdateMode: Version v%v` means future releases are picked up automatically
+- `UpdateCheckMode: Tags` + `AutoUpdateMode: Version` means future releases are picked up automatically
   from new `vX.Y.Z` tags whose `versionCode` increased — no further fdroiddata MR needed for routine
   updates.
 - Screenshots + store `icon.png` live under `fastlane/metadata/android/en-US/images/`.

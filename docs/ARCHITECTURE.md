@@ -1,6 +1,6 @@
 # Tryst — Architecture
 
-> **Status:** Live — v0.7.7 / schema v23. Reflects the actual code. See [FLOWCHARTS.md](FLOWCHARTS.md) for visual
+> **Status:** Live — v0.7.9 / schema v23. Reflects the actual code. See [FLOWCHARTS.md](FLOWCHARTS.md) for visual
 > flows and [CLAUDE.md](../CLAUDE.md) for the stack rationale and hard constraints.
 
 ## Stack
@@ -51,7 +51,7 @@ ui/
   search/      SearchScreen + SearchViewModel; MoreFiltersSheet (the advanced-dims sheet, shared with the gallery's filters)
   gallery/     GalleryScreen + GalleryViewModel; PhotoViewer (pinch-zoom + animated double-tap + info panel + add-to-person + set-as-avatar + slideshow; shows the cached grid thumbnail while the full image decodes); GalleryUndo (delete-with-undo bar; GalleryViewModel holds the pending-delete window and an in-memory thumbnail LRU); GalleryFiltersSheet; GallerySettingsScreen; AvatarViewer
   insights/    InsightsScreen, charts, StatTiles/InsightSections catalogs (incl. the Cycle section, D-75), TypeColors, ReorderableColumn, ViewModel
-  settings/    SettingsScreen (General/Security/Appearance/Insights/Categories/Backup/Danger/About) + ResetDataScreen (type-to-confirm wipe) + Appearance/General/Backup/CsvImport/CustomActs/CustomKinks/CustomPositions/CustomToys/CustomOccasions/CustomEjaculationLocations/CustomOrientations/OrgasmTypes VMs (all lists share CatalogManageScreen via CatalogCategory)
+  settings/    SettingsScreen (a short list of pages, D-80) -> SecuritySettingsScreen, GeneralSettingsScreen (with appearance), LayoutSettingsScreen (Photos and Insights), CategoriesScreen, CycleSettingsScreen, BackupSettingsScreen, ResetDataScreen (type-to-confirm wipe); shared rows in SettingsComponents; CatalogManageScreen serves every user-built list (CatalogCategory + one VM per list), plus CsvImport
   whatsnew/    ReleaseNotes (bundled notes), WhatsNewScreen + WhatsNewDialog (post-update popup)
   cycle/       CycleScreen (person cards with status + estimate), CyclePersonScreen (stats + period list), CyclePeriodScreen (dates, per-day flow and symptoms, note); CycleViewModels, CycleSettingsViewModel, CycleSymptomsViewModel (the one shared symptom list, D-73)
   achievements/ AchievementsScreen + AchievementsViewModel
@@ -83,7 +83,7 @@ Compose Navigation (adaptive: bottom bar on compact, nav rail on medium/expanded
 **Trysts** (history/calendar), **Photos** (`gallery`), **Insights**, **Partners**, **Cycle** (only while Settings → Cycle
 tracking is on; with six tabs the bar labels only the selected one) and **Settings**. Plus Search (`search`), the cycle
 person, period and symptom-list screens (`cycle/person/{kind}/{id}`, `cycle/period/{periodId}`, `cycle/symptoms`), the partner editor (`partner/{partnerId}`),
-the category manager (`settings/category/{category}`, one screen for every user-built list, orgasm types included), CSV import, Photos settings, the encounter editor
+the Settings pages (`settings/security`, `settings/general`, `settings/layout`, `settings/categories`, `settings/cycle`, `settings/backup`), the category manager (`settings/category/{category}`, one screen for every user-built list, orgasm types included), CSV import, Photos settings, the encounter editor
 (`encounter/new`, `encounter/new/{date}`, `encounter/{encounterId}`), the Insights customizer (`insights/customize`), the Achievements
 screen, the About screen, the **Change-PIN** flow (`change-pin`), the **reset-all** page
 (`settings/reset`), the **What's-new** screen (`whats-new`), and the **self-profile** editor

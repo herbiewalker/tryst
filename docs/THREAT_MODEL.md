@@ -1,6 +1,6 @@
 # Tryst — Threat Model
 
-> **Status:** Live — **v0.7.7 / schema v23**, aligned with the *implemented* security model
+> **Status:** Live — **v0.7.9 / schema v23**, aligned with the *implemented* security model
 > (Keystore-only + distinct app PIN; see [SECURITY_DESIGN.md](SECURITY_DESIGN.md) §1, Option B). The
 > v9–v11 changes (kinks then toys made id-based, and the acts/kinks then positions/toys catalog trims —
 > FDP-2/FDP-4, D-41) are category-data only and add **no new attack surface** over the v7 demographics +
@@ -61,8 +61,8 @@
 
 ## Residual risks (document, don't pretend away)
 
-- **R1** **No recovery.** If the user forgets the app **PIN** and has no biometric enrolled, the data
-  is unrecoverable by design; likewise a forgotten **backup password**. UX must make this explicit at
+- **R1** **No recovery.** If the user forgets the app **PIN**, the data is unrecoverable by design: fingerprint
+  only works on the same boot and within 72 hours of the last PIN entry (D-78), so it can't stand in for it; likewise a forgotten **backup password**. UX must make this explicit at
   setup. (An optional passphrase-root mode could be added later behind the same key seam.)
 - **R2** While the app is unlocked and in the foreground, decrypted content is in memory and on screen
   — vulnerable to live observation or a compromised OS.

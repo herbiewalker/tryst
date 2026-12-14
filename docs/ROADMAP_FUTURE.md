@@ -1,9 +1,11 @@
 # Tryst — Future Roadmap (post-v0.1.0)
 
-> **Current state (2026-11-28):** **v0.7.7** is out (versionCode 30, schema v23). The live ordering is the
-> **Release plan** section below (D-63): 7.x is cycle tracking only (0.7.0 to 0.7.7 shipped);
-> 0.7.7 added orgasm details (ORG-1, D-69, D-72, D-76) and closed 7.x; next are two hardening patches from the 2026-11-29 code review (0.7.8 and 0.7.9, D-77; work items in [audits/2026-11-29-code-review.md](audits/2026-11-29-code-review.md)), then 8.x (Insights drill-downs, BKP-1 + SEC-1, DEL-1, PPL-1 + META-2 portraits, photos performance), then 0.9.0 key hierarchy. The history below is
-> kept for context; where it disagrees with the release plan, the plan wins.
+> **Current state (2026-12-14):** **v0.7.9** is out (versionCode 31, schema v23). The live ordering is the
+> **Release plan** section below (D-63): 7.x was cycle tracking (0.7.0 to 0.7.7, with orgasm details added in
+> 0.7.7) plus the two hardening patches from the 2026-11-29 code review (0.7.8 and 0.7.9, D-77, released together as
+> v0.7.9; work items in [audits/2026-11-29-code-review.md](audits/2026-11-29-code-review.md)). Next is 8.x (Insights
+> drill-downs, BKP-1 + SEC-1, DEL-1, PPL-1 + META-2 portraits, photos performance), then 0.9.0 key hierarchy. The
+> history below is kept for context; where it disagrees with the release plan, the plan wins.
 
 > **Status: ACTIVE roadmap (last reviewed 2026-11-29).** Originally a raw idea dump (2026-06-14).
 > The **v0.5.x line is closed** — everything through v0.5.8 has shipped. Since the 2026-07-30
@@ -301,7 +303,7 @@ Triaged with the owner on 2026-12-10. Placement follows the release plan below; 
 
 | Release | Contents | Closes | Schema |
 |---------|----------|--------|--------|
-| **0.7.8** | **Lock & durability patch.** **RV-R1** write `vault.json` durably (AtomicFile + fsync; today a power loss can leave it empty and every byte of data undecryptable). **RV-S1** auto-lock checks elapsed time on return, so a frozen or deferred timer can't leave the app open. **RV-S2** the picker/camera grace still locks if you wander off from the picker. **RV-S3** keyboards told not to learn entries (`IME_FLAG_NO_PERSONALIZED_LEARNING` app-wide), password fields typed as passwords; new THREAT_MODEL R-IME. **RV-S7** overlays hidden over the PIN pad. **RV-S8** copied coordinates marked sensitive. **RV-C1** CI builds and checks the release variant, including a log-strip guard. **RV-C3** workflow `permissions` + SHA-pinned actions. **RV-C5** `AutoLockPolicy` extracted and JVM-tested. **RV-S12** SECURITY_DESIGN matches the code. | (none) | v23 |
+| **0.7.8** | ✅ **SHIPPED 2026-12-13** (inside v0.7.9). **Lock & durability patch.** **RV-R1** write `vault.json` durably (AtomicFile + fsync; today a power loss can leave it empty and every byte of data undecryptable). **RV-S1** auto-lock checks elapsed time on return, so a frozen or deferred timer can't leave the app open. **RV-S2** the picker/camera grace still locks if you wander off from the picker. **RV-S3** keyboards told not to learn entries (`IME_FLAG_NO_PERSONALIZED_LEARNING` app-wide), password fields typed as passwords; new THREAT_MODEL R-IME. **RV-S7** overlays hidden over the PIN pad. **RV-S8** copied coordinates marked sensitive. **RV-C1** CI builds and checks the release variant, including a log-strip guard. **RV-C3** workflow `permissions` + SHA-pinned actions. **RV-C5** `AutoLockPolicy` extracted and JVM-tested. **RV-S12** SECURITY_DESIGN matches the code. | (none) | v23 |
 | **0.7.9** | ✅ **SHIPPED 2026-12-13** (with 0.7.8). **Lock UX + session robustness.** **RV-I1** PIN backoff before the 10-try self-wipe (30 s / 2 min / 5 min, with a warning), counter persisted before the derive. **RV-I3** lock-now button + launcher shortcut. **RV-S6** PIN required after reboot and every 72 h even with biometrics. **RV-R2** lock waits for in-flight writes; no auto-lock during a backup or restore. **RV-R3** a per-session ViewModel store, so locking drops every ViewModel and its decrypted thumbnails (verify first). **RV-S10** key-material hygiene. **UX-1** an "Unlocking..." state after the PIN (issue #15). `vault.json` gains fields additively (no migration). | (none) | v23 |
 
 **8.x and later**
