@@ -35,7 +35,7 @@ If a request conflicts with the above, say so and propose an alternative — don
   Partners can be named or anonymous; per-partner stats supported.
 - **Rich encounter logging** + optional **photo attachments** (encrypted).
 - **Insights:** stats, charts, streaks/trends, and **achievements/badges**.
-- **App lock:** biometric / PIN (changeable in Settings → General), auto-lock on background
+- **App lock:** biometric / PIN (changeable in Settings → Security and privacy), auto-lock on background
   (configurable delay; default immediate).
 - **Manual encrypted export/import** for migrating to a new phone.
 - **Photos tab** over every tryst photo and per-person portrait albums.

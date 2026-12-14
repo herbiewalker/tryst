@@ -129,7 +129,7 @@ device + its lock; export needs its own independent password anyway.
 ## 3. App lock & UI hardening
 
 - App lock on cold start and on background (`ProcessLifecycle ON_STOP` →
-  `SessionManager.onAppBackgrounded()`). The lock delay is **user-configurable** (Settings → General;
+  `SessionManager.onAppBackgrounded()`). The lock delay is **user-configurable** (Settings → Security and privacy;
   `GeneralPreferences.autoLockTimeoutMs`), **default immediate (0)**. A non-zero timeout keeps the DEK in memory
   for that window while backgrounded, the opt-in trade-off documented as THREAT_MODEL **R-LOCK** / DECISIONS
   **D-31**.

@@ -82,7 +82,7 @@
   offers a one-step delete. "Most likely" defaults are clearly marked as estimates, and the app makes
   no fertility or contraception claims, so a wrong guess can't be mistaken for medical advice.
 - **R-LOCK** Auto-lock defaults to **immediate** on background. If the user raises the auto-lock timeout
-  (Settings → General), the DEK and open DB stay in memory for that window while backgrounded, so a
+  (Settings → Security and privacy), the DEK and open DB stay in memory for that window while backgrounded, so a
   curious person (T1) who picks the phone up within the window finds it unlocked. Opt-in; the default
   preserves the strongest guarantee and the setting states the trade-off inline. See D-31.
   Handing off to a photo picker, camera or file picker also allows up to 5 minutes away before locking.

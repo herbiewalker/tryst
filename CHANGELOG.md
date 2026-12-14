@@ -13,6 +13,14 @@ On every release: bump `versionCode`/`versionName` in `app/build.gradle.kts`, ad
 
 ## [Unreleased]
 
+### Settings
+- **Settings is a short list now** (D-80). Security and privacy, Appearance and general, Photos and Insights layout,
+  Categories, Cycle tracking, and Backup and restore each open their own page. Delete all data sits last, in red.
+- The two Photos privacy gates moved under Security and privacy, and fingerprint unlock is a switch.
+- Categories are listed alphabetically. The Gallery settings are now called Photos, like the tab.
+- What's new moved inside About, along with the note on how your data is protected. The Lock now row is gone; the
+  lock button in the top bar does the same.
+
 ### Security
 - **Auto-lock after a picker or camera** (RV-S2). Leaving Tryst from a photo, camera or file picker could leave it
   unlocked until Android closed it. It now locks after 5 minutes away.

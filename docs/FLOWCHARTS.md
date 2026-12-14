@@ -203,7 +203,7 @@ flowchart TD
 
 ## 8. Auto-lock & picker handoff
 
-Backgrounding locks after the user's **auto-lock delay** (Settings → General; default **immediate**). Handing off
+Backgrounding locks after the user's **auto-lock delay** (Settings → Security and privacy; default **immediate**). Handing off
 to the OS photo picker, camera or file picker unavoidably backgrounds the app, so those launches buy a one-shot
 grace of 5 minutes (or the delay, if longer). The limit is checked from elapsed time when the app comes back
 (`ON_START`), because a timer in a backgrounded process may never run (`AutoLockPolicy`).
