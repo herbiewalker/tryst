@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
@@ -67,10 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tryst.R
-import app.tryst.core.prefs.ThemeMode
-import app.tryst.core.prefs.WeekStart
 import app.tryst.ui.common.LockAction
-import app.tryst.ui.common.SingleSelectChips
 import app.tryst.ui.common.adaptiveContentWidth
 import app.tryst.ui.cycle.CyclePersonChoice
 import app.tryst.ui.cycle.CycleSettingsViewModel
@@ -85,6 +83,7 @@ fun SettingsScreen(
     onCustomizeInsights: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
     onOpenSecurity: () -> Unit = {},
+    onOpenGeneral: () -> Unit = {},
     onOpenReset: () -> Unit = {},
     onOpenWhatsNew: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
@@ -93,10 +92,6 @@ fun SettingsScreen(
     onOpenCsvImport: () -> Unit = {},
     onManageSymptoms: () -> Unit = {},
 ) {
-    val appearanceViewModel: AppearanceViewModel = hiltViewModel()
-    val themeMode by appearanceViewModel.themeMode.collectAsStateWithLifecycle()
-    val dynamicColor by appearanceViewModel.dynamicColor.collectAsStateWithLifecycle()
-    val generalViewModel: GeneralSettingsViewModel = hiltViewModel()
     val cycleViewModel: CycleSettingsViewModel = hiltViewModel()
     val cycleEnabled by cycleViewModel.enabled.collectAsStateWithLifecycle()
     val cyclePredictions by cycleViewModel.predictions.collectAsStateWithLifecycle()
@@ -105,9 +100,6 @@ fun SettingsScreen(
     val cyclePeople by cycleViewModel.people.collectAsStateWithLifecycle()
     var pickCyclePeople by remember { mutableStateOf(false) }
     var confirmDeleteCycle by remember { mutableStateOf(false) }
-    val hapticsEnabled by generalViewModel.hapticsEnabled.collectAsStateWithLifecycle()
-    val weekStart by generalViewModel.weekStart.collectAsStateWithLifecycle()
-    val defaultToCalendar by generalViewModel.defaultToCalendar.collectAsStateWithLifecycle()
     val backupViewModel: BackupViewModel = hiltViewModel()
     var showExportPw by remember { mutableStateOf(false) }
     var showImportPw by remember { mutableStateOf(false) }
@@ -130,12 +122,6 @@ fun SettingsScreen(
     val openBackupToCheck = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         pendingCheckUri = uri
     }
-
-    val themeSystemLabel = stringResource(R.string.settings_theme_system)
-    val themeLightLabel = stringResource(R.string.settings_theme_light)
-    val themeDarkLabel = stringResource(R.string.settings_theme_dark)
-    val weekStartSundayLabel = stringResource(R.string.settings_week_start_sunday)
-    val weekStartMondayLabel = stringResource(R.string.settings_week_start_monday)
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }, actions = { LockAction() }) }) { padding ->
         Column(
@@ -169,51 +155,11 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            // ─── Appearance ───────────────────────────────────────────────────────
-            Text(stringResource(R.string.settings_appearance), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.labelLarge)
-            SingleSelectChips(
-                options = ThemeMode.entries,
-                selected = themeMode,
-                label = {
-                    when (it) {
-                        ThemeMode.SYSTEM -> themeSystemLabel
-                        ThemeMode.LIGHT -> themeLightLabel
-                        ThemeMode.DARK -> themeDarkLabel
-                    }
-                },
-                onSelect = { appearanceViewModel.setThemeMode(it) },
-            )
-            SettingsToggleRow(
-                title = stringResource(R.string.settings_material_you),
-                description = stringResource(R.string.settings_material_you_desc),
-                checked = dynamicColor,
-                onCheckedChange = { appearanceViewModel.setDynamicColor(it) },
-            )
-
-            SettingsToggleRow(
-                title = stringResource(R.string.settings_haptics),
-                checked = hapticsEnabled,
-                onCheckedChange = { generalViewModel.setHapticsEnabled(it) },
-            )
-
-            Text(stringResource(R.string.settings_week_start), style = MaterialTheme.typography.labelLarge)
-            SingleSelectChips(
-                options = WeekStart.entries,
-                selected = weekStart,
-                label = {
-                    when (it) {
-                        WeekStart.SUNDAY -> weekStartSundayLabel
-                        WeekStart.MONDAY -> weekStartMondayLabel
-                    }
-                },
-                onSelect = { generalViewModel.setWeekStart(it) },
-            )
-
-            SettingsToggleRow(
-                title = stringResource(R.string.settings_default_calendar),
-                checked = defaultToCalendar,
-                onCheckedChange = { generalViewModel.setDefaultToCalendar(it) },
+            SettingsRow(
+                icon = Icons.Filled.Palette,
+                title = stringResource(R.string.settings_appearance),
+                description = stringResource(R.string.settings_appearance_desc),
+                onClick = onOpenGeneral,
             )
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

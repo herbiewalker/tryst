@@ -81,6 +81,7 @@ import app.tryst.ui.profile.ProfileScreen
 import app.tryst.ui.search.SearchScreen
 import app.tryst.ui.settings.CatalogManageRoute
 import app.tryst.ui.settings.CsvImportScreen
+import app.tryst.ui.settings.GeneralSettingsScreen
 import app.tryst.ui.settings.GeneralSettingsViewModel
 import app.tryst.ui.settings.ResetDataScreen
 import app.tryst.ui.settings.SecuritySettingsScreen
@@ -105,6 +106,7 @@ private object Routes {
     fun cyclePeriod(id: String) = "cycle/period/$id"
     const val CYCLE_SYMPTOMS = "cycle/symptoms"
     const val SETTINGS = "settings"
+    const val SETTINGS_GENERAL = "settings/general"
     const val SETTINGS_SECURITY = "settings/security"
     const val ABOUT = "about"
     const val GALLERY_SETTINGS = "settings/gallery"
@@ -313,6 +315,7 @@ fun TrystApp() {
                     }
                     composable(Routes.SETTINGS) {
                         SettingsScreen(
+                            onOpenGeneral = { navController.navigate(Routes.SETTINGS_GENERAL) },
                             onCustomizeInsights = { navController.navigate(Routes.INSIGHTS_CUSTOMIZE) },
                             onOpenAbout = { navController.navigate(Routes.ABOUT) },
                             onOpenSecurity = { navController.navigate(Routes.SETTINGS_SECURITY) },
@@ -330,6 +333,9 @@ fun TrystApp() {
                             onBack = { navController.popBackStack() },
                             onChangePin = { navController.navigate(Routes.CHANGE_PIN) },
                         )
+                    }
+                    composable(Routes.SETTINGS_GENERAL) {
+                        GeneralSettingsScreen(onBack = { navController.popBackStack() })
                     }
                     composable(Routes.GALLERY_SETTINGS) {
                         GallerySettingsScreen(onBack = { navController.popBackStack() })
